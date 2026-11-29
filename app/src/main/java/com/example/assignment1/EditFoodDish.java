@@ -1,8 +1,12 @@
+
 package com.example.assignment1;
 
 import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
@@ -11,16 +15,55 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+
 public class EditFoodDish extends Fragment {
     private FoodDishDatabaseV2 FoodDishDatabase;
     private TextView response;
     private EditText id, dn, res, ingredients, price;
     private Button edit, delete;
+    private Button selectImageButton;
+    private ImageView foodDishImage;
+
+    // To store the existing and selected Food/Dish image
+    private String existingImageUri;
+    private Uri selectedImageUri;
+
+    // To select an image from the device
+    private ActivityResultLauncher<String[]> imagePicker;
 
     public EditFoodDish() {
         // Required empty public constructor
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // To open the device image picker
+        imagePicker = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(),
+                uri -> {
+                    if (uri != null) {
+                        selectedImageUri = uri;
+
+                        try {
+                            requireContext().getContentResolver()
+                                    .takePersistableUriPermission(
+                                            uri,
+                                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                    );
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+
+                        foodDishImage.setImageURI(selectedImageUri);
+                        response.setText("New Food/Dish image selected");
+                    }
+                }
+        );
     }
 
     @Override
@@ -45,7 +88,15 @@ public class EditFoodDish extends Fragment {
         edit = editView.findViewById(R.id.confirm_edit_food_dish_button);
         delete = editView.findViewById(R.id.delete_food_dish_button);
 
+        selectImageButton = editView.findViewById(R.id.select_food_dish_image_button);
+        foodDishImage = editView.findViewById(R.id.food_dish_image);
+
         FoodDishDatabase = new FoodDishDatabaseV2(requireContext());
+
+        // To select a new Food/Dish image
+        selectImageButton.setOnClickListener(v -> {
+            imagePicker.launch(new String[]{"image/*"});
+        });
 
         // Retrieve Bundle from SelectEditFoodDish containing Food/Dish ID
         Bundle bundle = getArguments();
@@ -101,6 +152,15 @@ public class EditFoodDish extends Fragment {
             price.setText(String.valueOf(
                     cursor.getDouble(cursor.getColumnIndexOrThrow("price"))
             ));
+
+            // Retrieve the existing Food/Dish image
+            existingImageUri = cursor.getString(
+                    cursor.getColumnIndexOrThrow("image_uri")
+            );
+
+            if (existingImageUri != null && !existingImageUri.isEmpty()) {
+                foodDishImage.setImageURI(Uri.parse(existingImageUri));
+            }
 
             response.setText("Food/Dish details loaded successfully");
 
@@ -163,12 +223,18 @@ public class EditFoodDish extends Fragment {
             return;
         }
 
+        // Keep the existing image if a new image has not been selected
+        String imageUri = selectedImageUri != null
+                ? selectedImageUri.toString()
+                : existingImageUri;
+
         int rowsUpdated = FoodDishDatabase.updateFoodDishRows(
                 foodDishID,
                 dishName,
                 restaurant,
                 mainIngredients,
-                dishPrice
+                dishPrice,
+                imageUri
         );
 
         if (rowsUpdated > 0) {
@@ -177,6 +243,10 @@ public class EditFoodDish extends Fragment {
                     "Food/Dish updated successfully",
                     Toast.LENGTH_SHORT
             ).show();
+
+            // Update the existing image URI
+            existingImageUri = imageUri;
+            selectedImageUri = null;
 
             response.setText("Food/Dish updated successfully");
 

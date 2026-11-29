@@ -1,8 +1,12 @@
+
 package com.example.assignment1;
 
 import android.content.ContentValues;
+import android.net.Uri;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.fragment.app.Fragment;
 
 import android.view.LayoutInflater;
@@ -11,7 +15,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -34,6 +40,14 @@ public class AddFoodDish extends Fragment {
     private TextView response;
     private EditText id, name, resName, ingred, price;
     private Button addButton;
+    private Button selectImageButton;
+    private ImageView foodDishImage;
+
+    // To store the selected food/dish image
+    private Uri selectedImageUri;
+
+    // To select an image from the device
+    private ActivityResultLauncher<String[]> imagePicker;
 
     public AddFoodDish() {
         // Required empty public constructor
@@ -60,10 +74,34 @@ public class AddFoodDish extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         if (getArguments() != null) {
             mParam1 = getArguments().getString(ARG_PARAM1);
             mParam2 = getArguments().getString(ARG_PARAM2);
         }
+
+        // To open the device image picker
+        imagePicker = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(),
+                uri -> {
+                    if (uri != null) {
+                        selectedImageUri = uri;
+
+                        try {
+                            requireContext().getContentResolver()
+                                    .takePersistableUriPermission(
+                                            uri,
+                                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                    );
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+
+                        foodDishImage.setImageURI(selectedImageUri);
+                        response.setText("Food/Dish image selected successfully");
+                    }
+                }
+        );
     }
 
     @Override
@@ -71,6 +109,7 @@ public class AddFoodDish extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View addViewFoodDish = inflater.inflate(R.layout.fragment_add_food_dish, container, false);
+
         //declare database and form variable
         mydManager1 = new FoodDishDatabaseV2(getActivity());
 
@@ -82,27 +121,62 @@ public class AddFoodDish extends Fragment {
         ingred = addViewFoodDish.findViewById(R.id.ingredients_txt);
         price = addViewFoodDish.findViewById(R.id.price_txt);
 
-
         addButton = addViewFoodDish.findViewById(R.id.add_dish_button);
+        selectImageButton = addViewFoodDish.findViewById(R.id.select_food_dish_image_button);
+        foodDishImage = addViewFoodDish.findViewById(R.id.food_dish_image);
+
+        // To select a food/dish image
+        selectImageButton.setOnClickListener(v -> {
+            imagePicker.launch(new String[]{"image/*"});
+        });
 
         addButton.setOnClickListener(v -> {
             boolean recInserted;
-            //insert input taken from the form the database
-            recInserted = mydManager1.addRowFoodDish(id.getText().toString(),
-                    name.getText().toString(), resName.getText().toString(), ingred.getText().toString(),
-                    (Double.parseDouble(price.getText().toString())));
-            if (recInserted) {
-                response.setText("The row in the Food/Dish table is inserted");
-            } else {
-                response.setText("Sorry, errors when inserting to DB");
+
+            // Check that the required fields have been entered
+            if (id.getText().toString().trim().isEmpty()
+                    || name.getText().toString().trim().isEmpty()
+                    || resName.getText().toString().trim().isEmpty()
+                    || ingred.getText().toString().trim().isEmpty()
+                    || price.getText().toString().trim().isEmpty()) {
+
+                response.setText("Please fill in all fields");
+                return;
             }
-            //clear the form
-            id.setText("");
-            name.setText("");
-            resName.setText("");
-            ingred.setText("");
-            price.setText("");
+
+            try {
+                //insert input taken from the form the database
+                recInserted = mydManager1.addRowFoodDish(
+                        id.getText().toString(),
+                        name.getText().toString(),
+                        resName.getText().toString(),
+                        ingred.getText().toString(),
+                        Double.parseDouble(price.getText().toString()),
+                        selectedImageUri != null ? selectedImageUri.toString() : null
+                );
+
+                if (recInserted) {
+                    response.setText("The row in the Food/Dish table is inserted");
+
+                    //clear the form
+                    id.setText("");
+                    name.setText("");
+                    resName.setText("");
+                    ingred.setText("");
+                    price.setText("");
+
+                    selectedImageUri = null;
+                    foodDishImage.setImageResource(android.R.drawable.ic_menu_gallery);
+
+                } else {
+                    response.setText("Sorry, errors when inserting to DB");
+                }
+
+            } catch (NumberFormatException e) {
+                response.setText("Please enter a valid price");
+            }
         });
+
         return addViewFoodDish;
     }
 }
