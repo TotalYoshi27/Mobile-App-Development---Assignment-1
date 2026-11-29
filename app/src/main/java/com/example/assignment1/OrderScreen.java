@@ -17,11 +17,13 @@ import android.view.MenuItem;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.net.Uri;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.ScrollView;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -94,8 +96,11 @@ public class OrderScreen extends AppCompatActivity {
                 double minimumCharge = cursor.getDouble(
                         cursor.getColumnIndexOrThrow("Minimum_Order_Charge"));
 
+                String imageUri = cursor.getString(
+                        cursor.getColumnIndexOrThrow("image_uri"));
+
                 RestaurantInfo restaurant = new RestaurantInfo(
-                        id, name, style, location, minimumCharge
+                        id, name, style, location, minimumCharge, imageUri
                 );
 
                 // Allow matching by either Restaurant ID or Name.
@@ -124,6 +129,13 @@ public class OrderScreen extends AppCompatActivity {
         else return super.onOptionsItemSelected(item);
     }
 
+    // Convert dp measurements into pixels.
+    private int dpToPx(int dp) {
+        return (int) (
+                dp * getResources().getDisplayMetrics().density
+        );
+    }
+
     // Load Food/Dish records from the FoodDish table.
     private void loadFoodDishes() {
 
@@ -147,6 +159,10 @@ public class OrderScreen extends AppCompatActivity {
                 double price = cursor.getDouble(
                         cursor.getColumnIndexOrThrow("price"));
 
+                // Retrieve the food/dish image.
+                String dishImageUri = cursor.getString(
+                        cursor.getColumnIndexOrThrow("image_uri"));
+
                 // Find the corresponding restaurant.
                 RestaurantInfo restaurant = null;
 
@@ -164,7 +180,8 @@ public class OrderScreen extends AppCompatActivity {
                         ingredients,
                         price,
                         restaurantReference,
-                        restaurant
+                        restaurant,
+                        dishImageUri
                 );
             }
         } finally {
@@ -190,18 +207,26 @@ public class OrderScreen extends AppCompatActivity {
             String ingredients,
             double price,
             String restaurantReference,
-            RestaurantInfo restaurant) {
+            RestaurantInfo restaurant,
+            String dishImageUri) {
 
+        // Main card.
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(20, 16, 20, 16);
+        card.setPadding(
+                dpToPx(12),
+                dpToPx(12),
+                dpToPx(12),
+                dpToPx(12)
+        );
 
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(Color.WHITE);
-        background.setCornerRadius(18);
-        background.setStroke(2, Color.LTGRAY);
+        GradientDrawable cardBackground = new GradientDrawable();
+        cardBackground.setColor(Color.WHITE);
+        cardBackground.setCornerRadius(dpToPx(14));
+        cardBackground.setStroke(dpToPx(1), Color.rgb(225, 225, 225));
 
-        card.setBackground(background);
+        card.setBackground(cardBackground);
+        card.setElevation(dpToPx(2));
 
         LinearLayout.LayoutParams cardParams =
                 new LinearLayout.LayoutParams(
@@ -209,80 +234,277 @@ public class OrderScreen extends AppCompatActivity {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
 
-        cardParams.setMargins(0, 0, 0, 18);
+        cardParams.setMargins(
+                dpToPx(8),
+                dpToPx(6),
+                dpToPx(8),
+                dpToPx(10)
+        );
+
         card.setLayoutParams(cardParams);
 
-        // Dish information.
+        // Horizontal row containing the dish image and information.
+        LinearLayout mainLayout = new LinearLayout(this);
+        mainLayout.setOrientation(LinearLayout.HORIZONTAL);
+        mainLayout.setGravity(Gravity.CENTER_VERTICAL);
+
+        // Dish image.
+        ImageView dishImage = new ImageView(this);
+
+        LinearLayout.LayoutParams dishImageParams =
+                new LinearLayout.LayoutParams(
+                        dpToPx(105),
+                        dpToPx(105)
+                );
+
+        dishImageParams.setMargins(0, 0, dpToPx(12), 0);
+
+        dishImage.setLayoutParams(dishImageParams);
+        dishImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        dishImage.setPadding(
+                dpToPx(4),
+                dpToPx(4),
+                dpToPx(4),
+                dpToPx(4)
+        );
+
+        GradientDrawable imageBackground = new GradientDrawable();
+        imageBackground.setColor(Color.rgb(247, 247, 247));
+        imageBackground.setCornerRadius(dpToPx(10));
+        dishImage.setBackground(imageBackground);
+        dishImage.setClipToOutline(true);
+
+        if (dishImageUri != null && !dishImageUri.isEmpty()) {
+            try {
+                dishImage.setImageURI(Uri.parse(dishImageUri));
+            } catch (Exception e) {
+                dishImage.setImageResource(
+                        android.R.drawable.ic_menu_gallery
+                );
+            }
+        } else {
+            dishImage.setImageResource(
+                    android.R.drawable.ic_menu_gallery
+            );
+        }
+
+        mainLayout.addView(dishImage);
+
+        // Dish information container.
+        LinearLayout informationLayout = new LinearLayout(this);
+        informationLayout.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout.LayoutParams informationParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1
+                );
+
+        informationLayout.setLayoutParams(informationParams);
+
+        // Dish name.
         TextView nameText = new TextView(this);
         nameText.setText(dishName);
-        nameText.setTextSize(20);
+        nameText.setTextSize(17);
+        nameText.setTextColor(Color.rgb(45, 45, 45));
         nameText.setTypeface(null, Typeface.BOLD);
+        nameText.setMaxLines(2);
 
-        card.addView(nameText);
+        informationLayout.addView(nameText);
 
+        // Main ingredients.
         TextView ingredientsText = new TextView(this);
-        ingredientsText.setText(
-                "Main ingredients: " + ingredients
-        );
-        ingredientsText.setTextSize(14);
-        ingredientsText.setPadding(0, 8, 0, 8);
+        ingredientsText.setText("Main ingredients: " + ingredients);
+        ingredientsText.setTextSize(12);
+        ingredientsText.setTextColor(Color.rgb(115, 115, 115));
+        ingredientsText.setPadding(0, dpToPx(3), 0, dpToPx(3));
+        ingredientsText.setMaxLines(2);
 
-        card.addView(ingredientsText);
+        informationLayout.addView(ingredientsText);
 
+        // Price.
         TextView priceText = new TextView(this);
         priceText.setText(
-                String.format(Locale.getDefault(), "Price: $%.2f", price)
+                String.format(
+                        Locale.getDefault(),
+                        "$%.2f",
+                        price
+                )
         );
+
         priceText.setTextSize(16);
+        priceText.setTextColor(Color.rgb(45, 45, 45));
         priceText.setTypeface(null, Typeface.BOLD);
+        priceText.setPadding(0, dpToPx(2), 0, dpToPx(5));
 
-        card.addView(priceText);
+        informationLayout.addView(priceText);
 
-        // Restaurant information.
-        TextView restaurantText = new TextView(this);
+        // Restaurant logo and name in the same row.
+        LinearLayout restaurantRow = new LinearLayout(this);
+        restaurantRow.setOrientation(LinearLayout.HORIZONTAL);
+        restaurantRow.setGravity(Gravity.CENTER_VERTICAL);
 
+        ImageView restaurantLogo = new ImageView(this);
+
+        LinearLayout.LayoutParams logoParams =
+                new LinearLayout.LayoutParams(
+                        dpToPx(42),
+                        dpToPx(42)
+                );
+
+        logoParams.setMargins(0, 0, dpToPx(8), 0);
+
+        restaurantLogo.setLayoutParams(logoParams);
+        restaurantLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+        GradientDrawable logoBackground = new GradientDrawable();
+        logoBackground.setColor(Color.rgb(247, 247, 247));
+        logoBackground.setCornerRadius(dpToPx(8));
+        restaurantLogo.setBackground(logoBackground);
+
+        if (restaurant != null &&
+                restaurant.imageUri != null &&
+                !restaurant.imageUri.isEmpty()) {
+
+            try {
+                restaurantLogo.setImageURI(
+                        Uri.parse(restaurant.imageUri)
+                );
+            } catch (Exception e) {
+                restaurantLogo.setImageResource(
+                        android.R.drawable.ic_menu_gallery
+                );
+            }
+
+        } else {
+            restaurantLogo.setImageResource(
+                    android.R.drawable.ic_menu_gallery
+            );
+        }
+
+        restaurantRow.addView(restaurantLogo);
+
+        TextView restaurantNameText = new TextView(this);
+
+        restaurantNameText.setText(
+                restaurant != null
+                        ? restaurant.name
+                        : (restaurantReference == null
+                        ? "Unknown restaurant"
+                        : restaurantReference)
+        );
+
+        restaurantNameText.setTextSize(13);
+        restaurantNameText.setTextColor(Color.rgb(65, 65, 65));
+        restaurantNameText.setTypeface(null, Typeface.BOLD);
+        restaurantNameText.setMaxLines(2);
+
+        restaurantRow.addView(restaurantNameText);
+
+        informationLayout.addView(restaurantRow);
+
+        // Additional restaurant information.
         if (restaurant != null) {
 
-            restaurantText.setText(
-                    "\nRestaurant: " + restaurant.name +
-                            "\nFood style: " + restaurant.style +
-                            "\nLocation: " + restaurant.location +
+            TextView restaurantDetails = new TextView(this);
+
+            restaurantDetails.setText(
+                    restaurant.style + " • " +
+                            restaurant.location + "\n" +
                             String.format(
                                     Locale.getDefault(),
-                                    "\nMinimum order charge: $%.2f",
+                                    "Minimum order: $%.2f",
                                     restaurant.minimumCharge
                             )
             );
 
-        } else {
+            restaurantDetails.setTextSize(10);
+            restaurantDetails.setTextColor(Color.rgb(130, 130, 130));
+            restaurantDetails.setPadding(0, dpToPx(3), 0, 0);
+            restaurantDetails.setMaxLines(2);
 
-            restaurantText.setText(
-                    "\nRestaurant: " +
-                            (restaurantReference == null
-                                    ? "Unknown"
-                                    : restaurantReference) +
-                            "\nRestaurant details could not be found."
-            );
+            informationLayout.addView(restaurantDetails);
         }
 
-        restaurantText.setTextSize(14);
-        card.addView(restaurantText);
+        mainLayout.addView(informationLayout);
 
-        // Add and remove quantity controls.
+        card.addView(mainLayout);
+
+        // Divider between dish information and quantity controls.
+        View divider = new View(this);
+
+        LinearLayout.LayoutParams dividerParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dpToPx(1)
+                );
+
+        dividerParams.setMargins(
+                0,
+                dpToPx(12),
+                0,
+                dpToPx(10)
+        );
+
+        divider.setLayoutParams(dividerParams);
+        divider.setBackgroundColor(Color.rgb(235, 235, 235));
+
+        card.addView(divider);
+
+        // Quantity controls.
         LinearLayout quantityLayout = new LinearLayout(this);
         quantityLayout.setOrientation(LinearLayout.HORIZONTAL);
         quantityLayout.setGravity(Gravity.CENTER_VERTICAL);
-        quantityLayout.setPadding(0, 12, 0, 0);
 
         TextView quantityText = new TextView(this);
         quantityText.setText("Quantity: 0");
-        quantityText.setTextSize(16);
+        quantityText.setTextSize(13);
+        quantityText.setTextColor(Color.rgb(75, 75, 75));
 
+        // Add button.
         Button addButton = new Button(this);
-        addButton.setText("Add");
+        addButton.setText("ADD");
+        addButton.setTextSize(12);
+        addButton.setAllCaps(false);
+        addButton.setTextColor(Color.WHITE);
+        addButton.setMinHeight(dpToPx(42));
+        addButton.setMinimumHeight(dpToPx(42));
+        addButton.setPadding(
+                dpToPx(12), 0, dpToPx(12), 0
+        );
 
+        addButton.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(
+                        Color.rgb(111, 78, 170)
+                )
+        );
+
+        LinearLayout.LayoutParams addParams =
+                new LinearLayout.LayoutParams(
+                        dpToPx(90),
+                        dpToPx(44)
+                );
+
+        addParams.setMargins(0, 0, dpToPx(6), 0);
+        addButton.setLayoutParams(addParams);
+
+        // Remove button.
         Button removeButton = new Button(this);
         removeButton.setText("-");
+        removeButton.setTextSize(16);
+        removeButton.setAllCaps(false);
+        removeButton.setMinHeight(dpToPx(42));
+        removeButton.setMinimumHeight(dpToPx(42));
+
+        LinearLayout.LayoutParams removeParams =
+                new LinearLayout.LayoutParams(
+                        dpToPx(55),
+                        dpToPx(44)
+                );
+
+        removeParams.setMargins(0, 0, dpToPx(10), 0);
+        removeButton.setLayoutParams(removeParams);
 
         // Add dish to cart.
         addButton.setOnClickListener(v -> {
@@ -290,13 +512,15 @@ public class OrderScreen extends AppCompatActivity {
             CartItem item = cart.get(dishID);
 
             if (item == null) {
+
                 item = new CartItem(
                         dishID,
                         dishName,
                         restaurant == null
                                 ? restaurantReference
                                 : restaurant.name,
-                        price
+                        price,
+                        dishImageUri
                 );
 
                 cart.put(dishID, item);
@@ -304,7 +528,9 @@ public class OrderScreen extends AppCompatActivity {
 
             item.quantity++;
 
-            quantityText.setText("Quantity: " + item.quantity);
+            quantityText.setText(
+                    "Quantity: " + item.quantity
+            );
 
             updateCartSummary();
         });
@@ -323,8 +549,7 @@ public class OrderScreen extends AppCompatActivity {
                 }
 
                 quantityText.setText(
-                        "Quantity: " +
-                                (item.quantity)
+                        "Quantity: " + item.quantity
                 );
 
                 updateCartSummary();
@@ -333,12 +558,24 @@ public class OrderScreen extends AppCompatActivity {
 
         quantityLayout.addView(addButton);
         quantityLayout.addView(removeButton);
+
+        LinearLayout.LayoutParams quantityTextParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1
+                );
+
+        quantityText.setLayoutParams(quantityTextParams);
+
         quantityLayout.addView(quantityText);
 
         card.addView(quantityLayout);
 
+        // Add completed card to the menu.
         menuContainer.addView(card);
     }
+
 
     // Calculate the current cart total.
     private void updateCartSummary() {
@@ -376,31 +613,129 @@ public class OrderScreen extends AppCompatActivity {
             return;
         }
 
-        StringBuilder orderDetails = new StringBuilder();
+        // Create the order summary container.
+        LinearLayout orderLayout = new LinearLayout(this);
+        orderLayout.setOrientation(LinearLayout.VERTICAL);
+        orderLayout.setPadding(20, 10, 20, 10);
+
+        // Allow scrolling when multiple dishes are selected.
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.addView(orderLayout);
 
         for (CartItem item : cart.values()) {
 
-            orderDetails.append(item.dishName)
-                    .append("\nRestaurant: ")
-                    .append(item.restaurantName)
-                    .append("\nQuantity: ")
-                    .append(item.quantity)
-                    .append(String.format(
+            LinearLayout dishLayout = new LinearLayout(this);
+            dishLayout.setOrientation(LinearLayout.VERTICAL);
+            dishLayout.setPadding(0, 12, 0, 16);
+
+            // Display ONLY the food/dish image.
+            if (item.dishImageUri != null &&
+                    !item.dishImageUri.isEmpty()) {
+
+                ImageView dishImage = new ImageView(this);
+
+                LinearLayout.LayoutParams imageParams =
+                        new LinearLayout.LayoutParams(
+                                dpToPx(120),
+                                dpToPx(120)
+                        );
+
+                imageParams.setMargins(0, 0, 0, 10);
+
+                dishImage.setLayoutParams(imageParams);
+                dishImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+                try {
+                    dishImage.setImageURI(
+                            Uri.parse(item.dishImageUri)
+                    );
+                } catch (Exception e) {
+                    dishImage.setImageResource(
+                            android.R.drawable.ic_menu_gallery);
+                }
+
+                dishLayout.addView(dishImage);
+            }
+
+            // Dish name.
+            TextView nameText = new TextView(this);
+            nameText.setText(item.dishName);
+            nameText.setTextSize(18);
+            nameText.setTypeface(null, Typeface.BOLD);
+
+            dishLayout.addView(nameText);
+
+            // Restaurant name (text only).
+            TextView restaurantText = new TextView(this);
+            restaurantText.setText(
+                    "Restaurant: " + item.restaurantName
+            );
+            restaurantText.setTextSize(14);
+
+            dishLayout.addView(restaurantText);
+
+            // Quantity.
+            TextView quantityText = new TextView(this);
+            quantityText.setText(
+                    "Quantity: " + item.quantity
+            );
+            quantityText.setTextSize(14);
+
+            dishLayout.addView(quantityText);
+
+            // Subtotal.
+            TextView subtotalText = new TextView(this);
+            subtotalText.setText(
+                    String.format(
                             Locale.getDefault(),
-                            "\nSubtotal: $%.2f\n\n",
+                            "Subtotal: $%.2f",
                             item.price * item.quantity
-                    ));
+                    )
+            );
+            subtotalText.setTextSize(15);
+            subtotalText.setTypeface(null, Typeface.BOLD);
+
+            dishLayout.addView(subtotalText);
+
+            // Add divider between dishes.
+            View divider = new View(this);
+            divider.setBackgroundColor(Color.LTGRAY);
+
+            LinearLayout.LayoutParams dividerParams =
+                    new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            2
+                    );
+
+            dividerParams.setMargins(0, 12, 0, 0);
+            divider.setLayoutParams(dividerParams);
+
+            dishLayout.addView(divider);
+
+            orderLayout.addView(dishLayout);
         }
 
-        orderDetails.append(String.format(
-                Locale.getDefault(),
-                "Total: $%.2f",
-                orderTotal
-        ));
+        // Display total.
+        TextView totalText = new TextView(this);
 
+        totalText.setText(
+                String.format(
+                        Locale.getDefault(),
+                        "Total: $%.2f",
+                        orderTotal
+                )
+        );
+
+        totalText.setTextSize(20);
+        totalText.setTypeface(null, Typeface.BOLD);
+        totalText.setPadding(0, 16, 0, 10);
+
+        orderLayout.addView(totalText);
+
+        // Display the order summary.
         new AlertDialog.Builder(this)
                 .setTitle("Order Summary")
-                .setMessage(orderDetails.toString())
+                .setView(scrollView)
                 .setPositiveButton("Confirm", (dialog, which) -> {
 
                     Toast.makeText(
@@ -415,6 +750,7 @@ public class OrderScreen extends AppCompatActivity {
     }
 
     // Restaurant information model.
+    // Restaurant information model.
     private static class RestaurantInfo {
 
         String id;
@@ -422,19 +758,22 @@ public class OrderScreen extends AppCompatActivity {
         String style;
         String location;
         double minimumCharge;
+        String imageUri;
 
         RestaurantInfo(
                 String id,
                 String name,
                 String style,
                 String location,
-                double minimumCharge) {
+                double minimumCharge,
+                String imageUri) {
 
             this.id = id;
             this.name = name;
             this.style = style;
             this.location = location;
             this.minimumCharge = minimumCharge;
+            this.imageUri = imageUri;
         }
     }
 
@@ -444,6 +783,8 @@ public class OrderScreen extends AppCompatActivity {
         String dishID;
         String dishName;
         String restaurantName;
+        String dishImageUri;
+
         double price;
         int quantity;
 
@@ -451,12 +792,14 @@ public class OrderScreen extends AppCompatActivity {
                 String dishID,
                 String dishName,
                 String restaurantName,
-                double price) {
+                double price,
+                String dishImageUri) {
 
             this.dishID = dishID;
             this.dishName = dishName;
             this.restaurantName = restaurantName;
             this.price = price;
+            this.dishImageUri = dishImageUri;
             this.quantity = 0;
         }
     }
