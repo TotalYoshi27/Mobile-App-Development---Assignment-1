@@ -23,7 +23,7 @@ public class EditFoodDish extends Fragment {
     private FoodDishDatabaseV2 FoodDishDatabase;
     private TextView response;
     private EditText id, dn, res, ingredients, price;
-    private Button edit, delete;
+    private Button edit, delete, backButton;
     private Button selectImageButton;
     private ImageView foodDishImage;
 
@@ -78,6 +78,11 @@ public class EditFoodDish extends Fragment {
         );
 
         // Link variable names declared on top with the UI controls
+        backButton = editView.findViewById(R.id.back_to_select_button);
+        backButton.setOnClickListener(v ->
+                requireActivity().getSupportFragmentManager().popBackStack()
+        );
+
         response = editView.findViewById(R.id.response);
         id = editView.findViewById(R.id.food_dish_ID_txt);
         dn = editView.findViewById(R.id.dish_name_txt);

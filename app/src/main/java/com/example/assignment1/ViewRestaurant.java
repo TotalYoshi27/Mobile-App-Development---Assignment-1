@@ -79,32 +79,36 @@ public class ViewRestaurant extends Fragment {
         //link variable names declared on top with the UI controls
         displayMessage = manageView.findViewById(R.id.dis_response);
         RestaurantRecord = manageView.findViewById(R.id.prodRec);
-        displayMessage.setText("The rows in the Restaurant table are: \n");
-        showRecords = manageView.findViewById(R.id.showRec);
         clearRecords = manageView.findViewById(R.id.clearRec);
 
-        // To show current records of Restaurant
-        showRecords.setOnClickListener(v -> {
-            //retrieve data from the database, tableContent is declared as ArrayList<String> on top
-            tableContent = mydManger.retrieveRowsRestaurant();
-            CustomAdapter recordAdapter = new CustomAdapter(tableContent);
-            //set layout
-            RestaurantRecord.setLayoutManager(new LinearLayoutManager(getActivity()));
-            //set adapter
-            RestaurantRecord.setAdapter(recordAdapter);
-            //add divider
-            RestaurantRecord.addItemDecoration(new DividerItemDecoration(getActivity(), DividerItemDecoration.VERTICAL));
-        });
+        displayMessage.setText("The rows in the Restaurant table are:");
+
+        // Retrieve and display the current records immediately when the screen opens.
+        tableContent = mydManger.retrieveRowsRestaurant();
+        CustomAdapter recordAdapter = new CustomAdapter(tableContent);
+        RestaurantRecord.setLayoutManager(new LinearLayoutManager(getActivity()));
+        RestaurantRecord.setAdapter(recordAdapter);
+        RestaurantRecord.addItemDecoration(new DividerItemDecoration(getActivity(), DividerItemDecoration.VERTICAL));
 
         // TO clear records of Restaurant
         clearRecords.setOnClickListener(v -> {
             mydManger.clearRecordsRestaurant();
             displayMessage.setText("All Records are removed");
-            //clear tableContent
             tableContent.clear();
-            //remove all rows
-            RestaurantRecord.removeAllViews();
+            if (RestaurantRecord.getAdapter() != null) {
+                RestaurantRecord.getAdapter().notifyDataSetChanged();
+            }
         });
+
         return manageView;
     }
+
+    @Override
+    public void onDestroyView() {
+        if (mydManger != null) {
+            mydManger.close();
+        }
+        super.onDestroyView();
+    }
+
 }

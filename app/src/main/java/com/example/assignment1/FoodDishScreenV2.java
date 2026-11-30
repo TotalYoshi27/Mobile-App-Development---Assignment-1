@@ -20,6 +20,11 @@ public class FoodDishScreenV2 extends AppCompatActivity {
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+
+        // Display the Food/Dish records immediately when this screen opens.
+        if (savedInstanceState == null) {
+            loadFragment(new ViewFoodDish());
+        }
     }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -27,7 +32,7 @@ public class FoodDishScreenV2 extends AppCompatActivity {
         inflater.inflate(R.menu.fooddish, menu);
         return true;
     }
-    // To link menu items to restaurant pages
+    // To link menu items to food/dish pages
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         // Handle item selection.

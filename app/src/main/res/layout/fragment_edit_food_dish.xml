@@ -24,6 +24,12 @@
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
+            <Button
+                android:id="@+id/back_to_select_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Back to Select Food/Dish" />
+
             <TextView
                 android:id="@+id/response"
                 android:layout_width="match_parent"

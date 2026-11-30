@@ -16,7 +16,7 @@ public class FoodDishDatabaseV2 {
 
 
     // Layout of FoodDish Table
-    public static final int DB_VERSION = 2;
+    public static final int DB_VERSION = 3;
     private static final String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + DB_TABLE1 +
             " (food_dish_ID String PRIMARY KEY, dish_name TEXT, restaurant TEXT, " +
             "main_ingredients TEXT, price DOUBLE, image_uri TEXT);";
@@ -99,11 +99,11 @@ public class FoodDishDatabaseV2 {
         try {
             while (cursor.moveToNext()) {
                 String dishRecord =
-                        cursor.getString(0) + ", " +
-                                cursor.getString(1) + ", " +
-                                cursor.getString(2) + ", " +
-                                cursor.getString(3) + ", " +
-                                cursor.getDouble(4) + "\n";
+                        cursor.getString(0) + "|" +
+                                cursor.getString(1) + "|" +
+                                cursor.getString(2) + "|" +
+                                cursor.getString(3) + "|" +
+                                cursor.getDouble(4);
 
                 foodDishInfoRows.add(dishRecord);
             }
@@ -212,6 +212,14 @@ public class FoodDishDatabaseV2 {
                         "order_details TEXT NOT NULL, " +
                         "total DOUBLE NOT NULL);");
             }
+
+            // Ensure customer order history exists for users upgrading an existing database.
+            db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
+                    "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "customer_username TEXT NOT NULL, " +
+                    "order_date TEXT NOT NULL, " +
+                    "order_details TEXT NOT NULL, " +
+                    "total DOUBLE NOT NULL);");
 
             onCreate(db);
         }

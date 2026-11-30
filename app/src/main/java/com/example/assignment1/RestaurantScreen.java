@@ -20,6 +20,11 @@ public class RestaurantScreen extends AppCompatActivity {
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+
+        // Display the Restaurant records immediately when this screen opens.
+        if (savedInstanceState == null) {
+            loadFragment(new ViewRestaurant());
+        }
     }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {

@@ -39,7 +39,7 @@ public class EditRestaurant extends Fragment {
     private RestaurantDataBaseManager ResDatabase;
     private TextView response;
     private EditText id, n, sf, loc, moc;
-    private Button edit, delete;
+    private Button edit, delete, backButton;
 
     // Variables for restaurant image
     private ImageView restaurantImage;
@@ -109,6 +109,11 @@ public class EditRestaurant extends Fragment {
         View editView = inflater.inflate(R.layout.fragment_edit_restaurant, container, false);
 
         // Link variable names declared on top with the UI controls
+        backButton = editView.findViewById(R.id.back_to_select_button);
+        backButton.setOnClickListener(v ->
+                requireActivity().getSupportFragmentManager().popBackStack()
+        );
+
         response = editView.findViewById(R.id.response);
         id = editView.findViewById(R.id.restaurant_ID_txt);
         n = editView.findViewById(R.id.restaurant_name_txt);

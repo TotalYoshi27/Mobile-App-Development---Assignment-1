@@ -2,19 +2,24 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:context="com.example.databasetextdisplay.OrderScreen">
+    tools:context="com.example.assignment1.OrderScreen">
 
-    <item android:id="@+id/CustomerHome"
+    <item
+        android:id="@+id/CustomerHome"
+        android:title="Main Menu"
+        android:orderInCategory="100"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/viewOrder"
+        android:title="View Past Orders"
+        android:orderInCategory="101"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/customerLogout"
         android:title="Logout"
-        android:orderInCategory="100" app:showAsAction="ifRoom" />
-    <item android:id="@+id/AddOrder"
-        android:title="Add Order"
-        android:orderInCategory="100" app:showAsAction="ifRoom" />
-    <item android:id="@+id/viewOrder"
-        android:title="View Order"
-        android:orderInCategory="100" app:showAsAction="ifRoom" />
-    <item android:id="@+id/editOrder"
-        android:title="Edit Order"
-        android:orderInCategory="100" app:showAsAction="ifRoom" />
+        android:orderInCategory="102"
+        app:showAsAction="never" />
 
 </menu>

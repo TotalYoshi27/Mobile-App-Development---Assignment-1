@@ -20,4 +20,12 @@ public class MainAdminScreen extends AppCompatActivity {
         Intent nextIntent = new Intent(MainAdminScreen.this, FoodDishScreenV2.class);
         startActivity(nextIntent);
     }
+
+    // Return to the login screen and clear the admin screens from the back stack.
+    public void logout(View v) {
+        Intent loginIntent = new Intent(MainAdminScreen.this, LoginScreen.class);
+        loginIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(loginIntent);
+        finish();
+    }
 }

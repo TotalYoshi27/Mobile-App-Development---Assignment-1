@@ -27,6 +27,8 @@ import android.widget.ScrollView;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 public class OrderScreen extends AppCompatActivity {
 
@@ -115,18 +117,30 @@ public class OrderScreen extends AppCompatActivity {
         }
     }
 
-    // To link menu items to restaurant pages - to get back to login screen
+    // Handle customer menu navigation.
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        // Handle item selection.
         int id = item.getItemId();
-        if(id == R.id.adminHome) {
-            //To go back to main customer screen
+
+        if (id == R.id.CustomerHome) {
+            Intent nextIntent = new Intent(OrderScreen.this, MainCustomerScreen.class);
+            nextIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(nextIntent);
+            finish();
+            return true;
+        } else if (id == R.id.customerLogout) {
             Intent nextIntent = new Intent(OrderScreen.this, LoginScreen.class);
+            nextIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(nextIntent);
+            finish();
+            return true;
+        } else if (id == R.id.viewOrder) {
+            Intent nextIntent = new Intent(OrderScreen.this, PastOrdersActivity.class);
             startActivity(nextIntent);
             return true;
         }
-        else return super.onOptionsItemSelected(item);
+
+        return super.onOptionsItemSelected(item);
     }
 
     // Convert dp measurements into pixels.
@@ -738,11 +752,47 @@ public class OrderScreen extends AppCompatActivity {
                 .setView(scrollView)
                 .setPositiveButton("Confirm", (dialog, which) -> {
 
-                    Toast.makeText(
-                            this,
-                            "Order confirmed.",
-                            Toast.LENGTH_LONG
-                    ).show();
+                    StringBuilder orderDetails = new StringBuilder();
+
+                    for (CartItem item : cart.values()) {
+                        if (orderDetails.length() > 0) {
+                            orderDetails.append(", ");
+                        }
+
+                        orderDetails.append(item.dishName)
+                                .append(" x")
+                                .append(item.quantity);
+                    }
+
+                    String orderDate = new SimpleDateFormat(
+                            "dd/MM/yyyy HH:mm",
+                            Locale.getDefault()
+                    ).format(new Date());
+
+                    long savedOrder = restaurantDatabase.saveCustomerOrder(
+                            "customer",
+                            orderDate,
+                            orderDetails.toString(),
+                            orderTotal
+                    );
+
+                    if (savedOrder != -1) {
+                        Toast.makeText(
+                                this,
+                                "Order confirmed and saved.",
+                                Toast.LENGTH_LONG
+                        ).show();
+
+                        cart.clear();
+                        updateCartSummary();
+                        recreate();
+                    } else {
+                        Toast.makeText(
+                                this,
+                                "There was a problem saving your order.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
 
                 })
                 .setNegativeButton("Go Back", null)

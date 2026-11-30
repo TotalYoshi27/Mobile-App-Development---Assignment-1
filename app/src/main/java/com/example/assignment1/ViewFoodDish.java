@@ -80,39 +80,36 @@ public class ViewFoodDish extends Fragment {
         //link variable names declared on top with the UI controls
         displayMessage = manageView.findViewById(R.id.dis_response);
         FoodDishRecord = manageView.findViewById(R.id.prodRec);
-        displayMessage.setText("The rows in the Food/Dish table are: \n");
-        showRecords = manageView.findViewById(R.id.showRec);
         clearRecords = manageView.findViewById(R.id.clearRec);
 
-        // To show current records of Restaurant
-        showRecords.setOnClickListener(v -> {
-            //retrieve data from the database, tableContent is declared as ArrayList<String> on top
-            tableContent = mydManger.retrieveRowsFoodDish();
-            CustomAdapter recordAdapter = new CustomAdapter(tableContent);
-            //set layout
-            FoodDishRecord.setLayoutManager(new LinearLayoutManager(getActivity()));
-            //set adapter
-            FoodDishRecord.setAdapter(recordAdapter);
-            //add divider
-            FoodDishRecord.addItemDecoration(new DividerItemDecoration(getActivity(), DividerItemDecoration.VERTICAL));
-        });
+        displayMessage.setText("The rows in the Food/Dish table are:");
 
-        // TO clear records of Restaurant
+        // Retrieve and display the current records immediately when the screen opens.
+        tableContent = mydManger.retrieveRowsFoodDish();
+        CustomAdapter recordAdapter = new CustomAdapter(tableContent);
+        FoodDishRecord.setLayoutManager(new LinearLayoutManager(getActivity()));
+        FoodDishRecord.setAdapter(recordAdapter);
+        FoodDishRecord.addItemDecoration(new DividerItemDecoration(getActivity(), DividerItemDecoration.VERTICAL));
+
+        // TO clear records of Food/Dish
         clearRecords.setOnClickListener(v -> {
             mydManger.clearRecords();
             displayMessage.setText("All Records are removed");
-            //clear tableContent
-            //tableContent.clear();
-            //remove all rows
-            //FoodDishRecord.removeAllViews();
-            if (tableContent != null) {
-                tableContent.clear();
-
-                if (FoodDishRecord.getAdapter() != null) {
-                    FoodDishRecord.getAdapter().notifyDataSetChanged();
-                }
+            tableContent.clear();
+            if (FoodDishRecord.getAdapter() != null) {
+                FoodDishRecord.getAdapter().notifyDataSetChanged();
             }
         });
+
         return manageView;
     }
+
+    @Override
+    public void onDestroyView() {
+        if (mydManger != null) {
+            mydManger.close();
+        }
+        super.onDestroyView();
+    }
+
 }

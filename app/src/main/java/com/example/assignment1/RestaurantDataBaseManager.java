@@ -18,7 +18,7 @@ public class RestaurantDataBaseManager {
 
 
     // Layout of Restaurant Table
-    public static final int DB_VERSION = 2;
+    public static final int DB_VERSION = 3;
     private static final String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + DB_TABLE +
             " (Restaurant_ID String PRIMARY KEY, Name TEXT, Style_Of_Food TEXT, Location TEXT, " +
             "Minimum_Order_Charge DOUBLE, image_uri TEXT);";
@@ -116,11 +116,11 @@ public class RestaurantDataBaseManager {
         try {
             while (cursor.moveToNext()) {
                 String record = "";
-                record = record + cursor.getString(0) + ", "
-                        + cursor.getString(1) + ", "
-                        + cursor.getString(2) + ", "
-                        + cursor.getString(3) + ", "
-                        + cursor.getDouble(4) + "\n";
+                record = cursor.getString(0) + "|"
+                        + cursor.getString(1) + "|"
+                        + cursor.getString(2) + "|"
+                        + cursor.getString(3) + "|"
+                        + cursor.getDouble(4);
 
                 RestaurantInfoRows.add(record);
             }
@@ -200,6 +200,61 @@ public class RestaurantDataBaseManager {
         return rowsUpdated;
     }
 
+    // Save a confirmed customer order to the CustomerOrders table.
+    public long saveCustomerOrder(String customerUsername, String orderDate,
+                                  String orderDetails, double total) {
+        SQLiteDatabase writableDB = helper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("customer_username", customerUsername);
+        values.put("order_date", orderDate);
+        values.put("order_details", orderDetails);
+        values.put("total", total);
+        return writableDB.insert("CustomerOrders", null, values);
+    }
+
+    // Retrieve all saved orders for a customer, newest orders first.
+    public ArrayList<String> retrieveCustomerOrders(String customerUsername) {
+        ArrayList<String> orders = new ArrayList<>();
+        SQLiteDatabase readableDB = helper.getReadableDatabase();
+
+        Cursor cursor = readableDB.query(
+                "CustomerOrders",
+                new String[]{"order_id", "order_date", "order_details", "total"},
+                "customer_username = ?",
+                new String[]{customerUsername},
+                null,
+                null,
+                "order_id DESC"
+        );
+
+        try {
+            while (cursor.moveToNext()) {
+                String order = "Order #" + cursor.getInt(0)
+                        + "\nDate: " + cursor.getString(1)
+                        + "\nItems: " + cursor.getString(2)
+                        + "\nTotal: $" + String.format(java.util.Locale.getDefault(), "%.2f", cursor.getDouble(3));
+                orders.add(order);
+            }
+        } finally {
+            cursor.close();
+        }
+
+        return orders;
+    }
+
+
+    // Retrieve the dish image and its restaurant logo for displaying past orders.
+    public Cursor getDishAndRestaurantImages(String dishName) {
+        SQLiteDatabase readableDB = helper.getReadableDatabase();
+        String query = "SELECT FoodDish.image_uri AS dish_image_uri, " +
+                "FoodDish.restaurant AS restaurant_name, " +
+                "Restaurant.image_uri AS restaurant_image_uri " +
+                "FROM FoodDish LEFT JOIN Restaurant " +
+                "ON LOWER(Restaurant.Name) = LOWER(FoodDish.restaurant) " +
+                "WHERE LOWER(FoodDish.dish_name) = LOWER(?) LIMIT 1";
+        return readableDB.rawQuery(query, new String[]{dishName});
+    }
+
     public class SQLHelper extends SQLiteOpenHelper {
         public SQLHelper (Context c) {
             super(c, DB_NAME, null, DB_VERSION);
@@ -237,6 +292,14 @@ public class RestaurantDataBaseManager {
                         "order_details TEXT NOT NULL, " +
                         "total DOUBLE NOT NULL);");
             }
+
+            // Ensure customer order history exists for users upgrading an existing database.
+            db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
+                    "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "customer_username TEXT NOT NULL, " +
+                    "order_date TEXT NOT NULL, " +
+                    "order_details TEXT NOT NULL, " +
+                    "total DOUBLE NOT NULL);");
 
             onCreate(db);
         }
