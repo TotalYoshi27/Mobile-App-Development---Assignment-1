@@ -1,7 +1,6 @@
 
 package com.example.assignment1;
 
-import android.content.ContentValues;
 import android.net.Uri;
 import android.os.Bundle;
 
@@ -10,7 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.fragment.app.Fragment;
 
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -26,16 +24,13 @@ import android.widget.Toast;
  */
 public class AddFoodDish extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
 
-    // TODO: Rename and change types of parameters
     private String mParam1;
     private String mParam2;
 
-    //Declare variables
+    // Declare variables
     private FoodDishDatabaseV2 mydManager1;
     private TextView response;
     private EditText id, name, resName, ingred, price;
@@ -53,15 +48,6 @@ public class AddFoodDish extends Fragment {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment AddFoodDish.
-     */
-    // TODO: Rename and change types and number of parameters
     public static AddFoodDish newInstance(String param1, String param2) {
         AddFoodDish fragment = new AddFoodDish();
         Bundle args = new Bundle();
@@ -98,7 +84,12 @@ public class AddFoodDish extends Fragment {
                         }
 
                         foodDishImage.setImageURI(selectedImageUri);
-                        response.setText("Food/Dish image selected successfully");
+
+                        Toast.makeText(
+                                getContext(),
+                                "Food/Dish image selected",
+                                Toast.LENGTH_SHORT
+                        ).show();
                     }
                 }
         );
@@ -107,13 +98,17 @@ public class AddFoodDish extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View addViewFoodDish = inflater.inflate(R.layout.fragment_add_food_dish, container, false);
 
-        //declare database and form variable
+        View addViewFoodDish = inflater.inflate(
+                R.layout.fragment_add_food_dish,
+                container,
+                false
+        );
+
+        // Declare database and form variables
         mydManager1 = new FoodDishDatabaseV2(getActivity());
 
-        //link variable names declared on top with the UI controls
+        // Link variables with UI controls
         response = addViewFoodDish.findViewById(R.id.response);
         id = addViewFoodDish.findViewById(R.id.food_dish_ID_txt);
         name = addViewFoodDish.findViewById(R.id.food_dish_name_txt);
@@ -125,13 +120,15 @@ public class AddFoodDish extends Fragment {
         selectImageButton = addViewFoodDish.findViewById(R.id.select_food_dish_image_button);
         foodDishImage = addViewFoodDish.findViewById(R.id.food_dish_image);
 
+        // Hide the response message area
+        response.setVisibility(View.GONE);
+
         // To select a food/dish image
         selectImageButton.setOnClickListener(v -> {
             imagePicker.launch(new String[]{"image/*"});
         });
 
         addButton.setOnClickListener(v -> {
-            boolean recInserted;
 
             // Check that the required fields have been entered
             if (id.getText().toString().trim().isEmpty()
@@ -140,40 +137,79 @@ public class AddFoodDish extends Fragment {
                     || ingred.getText().toString().trim().isEmpty()
                     || price.getText().toString().trim().isEmpty()) {
 
-                response.setText("Please fill in all fields");
+                Toast.makeText(
+                        getContext(),
+                        "Please fill in all fields",
+                        Toast.LENGTH_SHORT
+                ).show();
+
                 return;
             }
 
             try {
-                //insert input taken from the form the database
-                recInserted = mydManager1.addRowFoodDish(
-                        id.getText().toString(),
-                        name.getText().toString(),
-                        resName.getText().toString(),
-                        ingred.getText().toString(),
-                        Double.parseDouble(price.getText().toString()),
-                        selectedImageUri != null ? selectedImageUri.toString() : null
+                double dishPrice = Double.parseDouble(
+                        price.getText().toString().trim()
+                );
+
+                if (dishPrice < 0) {
+                    Toast.makeText(
+                            getContext(),
+                            "Price cannot be negative",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    return;
+                }
+
+                // Insert input taken from the form into the database
+                boolean recInserted = mydManager1.addRowFoodDish(
+                        id.getText().toString().trim(),
+                        name.getText().toString().trim(),
+                        resName.getText().toString().trim(),
+                        ingred.getText().toString().trim(),
+                        dishPrice,
+                        selectedImageUri != null
+                                ? selectedImageUri.toString()
+                                : null
                 );
 
                 if (recInserted) {
-                    response.setText("The row in the Food/Dish table is inserted");
 
-                    //clear the form
+                    Toast.makeText(
+                            getContext(),
+                            "Food/Dish added successfully!",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    // Clear the form
                     id.setText("");
                     name.setText("");
                     resName.setText("");
                     ingred.setText("");
                     price.setText("");
 
+                    // Clear the selected image
                     selectedImageUri = null;
-                    foodDishImage.setImageResource(android.R.drawable.ic_menu_gallery);
+                    foodDishImage.setImageResource(
+                            android.R.drawable.ic_menu_gallery
+                    );
 
                 } else {
-                    response.setText("Sorry, errors when inserting to DB");
+
+                    Toast.makeText(
+                            getContext(),
+                            "Food/Dish could not be added",
+                            Toast.LENGTH_SHORT
+                    ).show();
                 }
 
             } catch (NumberFormatException e) {
-                response.setText("Please enter a valid price");
+
+                Toast.makeText(
+                        getContext(),
+                        "Please enter a valid price",
+                        Toast.LENGTH_SHORT
+                ).show();
             }
         });
 

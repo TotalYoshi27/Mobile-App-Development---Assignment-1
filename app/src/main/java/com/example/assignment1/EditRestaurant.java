@@ -1,4 +1,3 @@
-
 package com.example.assignment1;
 
 import android.database.Cursor;
@@ -7,6 +6,7 @@ import android.os.Bundle;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import android.view.LayoutInflater;
@@ -17,21 +17,12 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AlertDialog;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link EditRestaurant#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class EditRestaurant extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
 
-    // TODO: Rename and change types of parameters
     private String mParam1;
     private String mParam2;
 
@@ -52,15 +43,6 @@ public class EditRestaurant extends Fragment {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment EditRestaurant.
-     */
-    // TODO: Rename and change types and number of parameters
     public static EditRestaurant newInstance(String param1, String param2) {
         EditRestaurant fragment = new EditRestaurant();
         Bundle args = new Bundle();
@@ -97,6 +79,12 @@ public class EditRestaurant extends Fragment {
                         }
 
                         restaurantImage.setImageURI(selectedImageUri);
+
+                        Toast.makeText(
+                                getContext(),
+                                "Restaurant logo selected",
+                                Toast.LENGTH_SHORT
+                        ).show();
                     }
                 }
         );
@@ -105,27 +93,39 @@ public class EditRestaurant extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View editView = inflater.inflate(R.layout.fragment_edit_restaurant, container, false);
 
-        // Link variable names declared on top with the UI controls
+        View editView = inflater.inflate(
+                R.layout.fragment_edit_restaurant,
+                container,
+                false
+        );
+
+        // Link variables with UI controls
         backButton = editView.findViewById(R.id.back_to_select_button);
+
         backButton.setOnClickListener(v ->
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
 
         response = editView.findViewById(R.id.response);
+
+        // Hide the response message area
+        response.setVisibility(View.GONE);
+
         id = editView.findViewById(R.id.restaurant_ID_txt);
         n = editView.findViewById(R.id.restaurant_name_txt);
         sf = editView.findViewById(R.id.food_style_txt);
         loc = editView.findViewById(R.id.location_txt);
         moc = editView.findViewById(R.id.min_order_charge_txt);
+
         edit = editView.findViewById(R.id.confirm_edit_button);
         delete = editView.findViewById(R.id.delete_edit_Button);
 
         // Link the restaurant image controls
         restaurantImage = editView.findViewById(R.id.restaurant_image);
-        selectRestaurantImageButton = editView.findViewById(R.id.select_restaurant_image_button);
+
+        selectRestaurantImageButton =
+                editView.findViewById(R.id.select_restaurant_image_button);
 
         selectRestaurantImageButton.setOnClickListener(v -> {
             imagePicker.launch(new String[]{"image/*"});
@@ -137,9 +137,25 @@ public class EditRestaurant extends Fragment {
         Bundle bundle = this.getArguments();
 
         if (bundle != null) {
-            // Get each value from bundle
+
             String passedRestaurantID = bundle.getString("RestaurantID");
-            LoadResInfo(passedRestaurantID);
+
+            if (passedRestaurantID != null) {
+                LoadResInfo(passedRestaurantID);
+            } else {
+                Toast.makeText(
+                        getContext(),
+                        "Restaurant ID was not provided",
+                        Toast.LENGTH_SHORT
+                ).show();
+            }
+
+        } else {
+            Toast.makeText(
+                    getContext(),
+                    "Restaurant record was not selected",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
 
         // Update restaurant record when the Edit button is clicked
@@ -164,9 +180,11 @@ public class EditRestaurant extends Fragment {
 
     // Attempt at loading Resources of Restaurant
     private void LoadResInfo(String restaurantID) {
+
         Cursor cursor = ResDatabase.getResByID(restaurantID);
 
         if (cursor != null && cursor.moveToFirst()) {
+
             id.setText(cursor.getString(0));
             n.setText(cursor.getString(1));
             sf.setText(cursor.getString(2));
@@ -177,20 +195,27 @@ public class EditRestaurant extends Fragment {
             int imageColumnIndex = cursor.getColumnIndex("image_uri");
 
             if (imageColumnIndex != -1) {
+
                 existingImageUri = cursor.getString(imageColumnIndex);
 
                 if (existingImageUri != null && !existingImageUri.isEmpty()) {
                     restaurantImage.setImageURI(Uri.parse(existingImageUri));
                 } else {
-                    restaurantImage.setImageResource(android.R.drawable.ic_menu_gallery);
+                    restaurantImage.setImageResource(
+                            android.R.drawable.ic_menu_gallery
+                    );
                 }
             }
 
-            response.setText("Restaurant details loaded successfully");
-
             cursor.close();
+
         } else {
-            response.setText("Restaurant could not be found");
+
+            Toast.makeText(
+                    getContext(),
+                    "Restaurant could not be found",
+                    Toast.LENGTH_SHORT
+            ).show();
 
             if (cursor != null) {
                 cursor.close();
@@ -203,29 +228,49 @@ public class EditRestaurant extends Fragment {
 
     // Attempt at updating Restaurant Records
     private void updateResInfo() {
+
         String restaurantID = id.getText().toString().trim();
         String name = n.getText().toString().trim();
         String style = sf.getText().toString().trim();
         String location = loc.getText().toString().trim();
         String minOrderChargeText = moc.getText().toString().trim();
 
-        if (name.isEmpty() || style.isEmpty() || location.isEmpty() || minOrderChargeText.isEmpty()) {
-            Toast.makeText(getContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show();
+        if (name.isEmpty() || style.isEmpty()
+                || location.isEmpty() || minOrderChargeText.isEmpty()) {
+
+            Toast.makeText(
+                    getContext(),
+                    "Please fill in all fields",
+                    Toast.LENGTH_SHORT
+            ).show();
+
             return;
         }
 
         double minOrderCharge;
 
         try {
+
             minOrderCharge = Double.parseDouble(minOrderChargeText);
 
             if (minOrderCharge < 0) {
-                Toast.makeText(getContext(), "Minimum order charge cannot be negative", Toast.LENGTH_SHORT).show();
+                Toast.makeText(
+                        getContext(),
+                        "Minimum order charge cannot be negative",
+                        Toast.LENGTH_SHORT
+                ).show();
+
                 return;
             }
 
         } catch (NumberFormatException e) {
-            Toast.makeText(getContext(), "Please enter a valid minimum order charge", Toast.LENGTH_SHORT).show();
+
+            Toast.makeText(
+                    getContext(),
+                    "Please enter a valid minimum order charge",
+                    Toast.LENGTH_SHORT
+            ).show();
+
             return;
         }
 
@@ -245,28 +290,50 @@ public class EditRestaurant extends Fragment {
         );
 
         if (rowsUpdated > 0) {
-            Toast.makeText(getContext(), "Restaurant updated successfully", Toast.LENGTH_SHORT).show();
-            response.setText("Restaurant updated successfully");
+
+            Toast.makeText(
+                    getContext(),
+                    "Restaurant updated successfully!",
+                    Toast.LENGTH_SHORT
+            ).show();
+
             existingImageUri = imageUri;
             selectedImageUri = null;
+
         } else {
-            Toast.makeText(getContext(), "Restaurant could not be updated", Toast.LENGTH_SHORT).show();
-            response.setText("Restaurant could not be updated");
+
+            Toast.makeText(
+                    getContext(),
+                    "Restaurant could not be updated",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 
     // Attempt at deleting Restaurant Records
     private void deleteRes() {
+
         String restaurantID = id.getText().toString();
 
         int rowsDeleted = ResDatabase.deleteRes(restaurantID);
 
         if (rowsDeleted > 0) {
-            Toast.makeText(getContext(), "Restaurant deleted successfully", Toast.LENGTH_SHORT).show();
+
+            Toast.makeText(
+                    getContext(),
+                    "Restaurant deleted successfully!",
+                    Toast.LENGTH_SHORT
+            ).show();
 
             requireActivity().getSupportFragmentManager().popBackStack();
+
         } else {
-            Toast.makeText(getContext(), "Restaurant could not be deleted", Toast.LENGTH_SHORT).show();
+
+            Toast.makeText(
+                    getContext(),
+                    "Restaurant could not be deleted",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 }

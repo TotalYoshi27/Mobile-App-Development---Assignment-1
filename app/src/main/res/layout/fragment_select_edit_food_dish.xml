@@ -3,54 +3,45 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#F6F7FB"
     tools:context=".SelectEditFoodDish">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingTop="60dp">
+        android:padding="20dp">
 
-        <TableLayout
-            android:id="@+id/add_table"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="40dp">
+            android:text="Select a Food/Dish to Edit"
+            android:textColor="#20243A"
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
-            <TableRow>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Choose a record from the list below."
+            android:textColor="#697086"
+            android:textSize="14sp" />
 
-                <TextView
-                    android:layout_width="270dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="Select a Food/Dish to Edit"
-                    android:textSize="18sp" />
+        <Spinner
+            android:id="@+id/food_dish_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="20dp"
+            android:minHeight="48dp" />
 
-            </TableRow>
+        <Button
+            android:id="@+id/editFoodDishButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:text="Edit Food/Dish"
+            android:textAllCaps="false" />
 
-            <TableRow>
-
-                <Spinner
-                    android:id="@+id/food_dish_spinner"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:minHeight="48dp"/>
-
-            </TableRow>
-
-            <TableRow>
-
-                <Button
-                    android:id="@+id/editFoodDishButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:text="Edit Food/Dish" />
-
-            </TableRow>
-
-        </TableLayout>
     </LinearLayout>
-
 </FrameLayout>

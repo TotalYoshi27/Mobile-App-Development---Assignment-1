@@ -1,60 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#F6F7FB"
     tools:context=".LoginScreen">
 
-    <TextView
-        android:id="@+id/adminlogin_txt"
-        android:layout_width="253dp"
-        android:layout_height="0dp"
-        android:layout_marginStart="67dp"
-        android:layout_marginTop="97dp"
-        android:layout_marginBottom="40dp"
-        android:autoSizeTextType="uniform"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:gravity="center"
-        android:text="Login"
-        app:layout_constraintBottom_toTopOf="@+id/usernameTxt"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:orientation="vertical"
+        android:padding="28dp">
 
-    <EditText
-        android:id="@+id/usernameTxt"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginBottom="45dp"
-        android:ems="10"
-        android:hint="Username:"
-        android:inputType="text"
-        android:autofillHints="username"
-        app:layout_constraintBottom_toTopOf="@+id/passwordTxt"
-        app:layout_constraintStart_toStartOf="@+id/adminlogin_txt"
-        app:layout_constraintTop_toBottomOf="@+id/adminlogin_txt" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="MenuLog"
+            android:textColor="#20243A"
+            android:textSize="32sp"
+            android:textStyle="bold" />
 
-    <EditText
-        android:id="@+id/passwordTxt"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="54dp"
-        android:ems="10"
-        android:hint="Password:"
-        android:inputType="textPassword"
-        android:autofillHints="password"
-        app:layout_constraintBottom_toTopOf="@+id/LoginBtn"
-        app:layout_constraintStart_toStartOf="@+id/usernameTxt"
-        app:layout_constraintTop_toBottomOf="@+id/usernameTxt" />
+        <TextView
+            android:id="@+id/adminlogin_txt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="32dp"
+            android:gravity="center"
+            android:text="Sign in to continue"
+            android:textColor="#697086"
+            android:textSize="16sp" />
 
-    <Button
-        android:id="@+id/LoginBtn"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="39dp"
-        android:layout_marginBottom="317dp"
-        android:text="Login"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/passwordTxt"
-        app:layout_constraintTop_toBottomOf="@+id/passwordTxt" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <EditText
+            android:id="@+id/usernameTxt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:autofillHints="username"
+            android:backgroundTint="#5965C9"
+            android:hint="Username"
+            android:inputType="text"
+            android:minHeight="56dp"
+            android:padding="12dp" />
+
+        <EditText
+            android:id="@+id/passwordTxt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:autofillHints="password"
+            android:backgroundTint="#5965C9"
+            android:hint="Password"
+            android:inputType="textPassword"
+            android:minHeight="56dp"
+            android:padding="12dp" />
+
+        <Button
+            android:id="@+id/LoginBtn"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="Sign In"
+            android:textAllCaps="false"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+</ScrollView>

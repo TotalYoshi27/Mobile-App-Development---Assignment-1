@@ -1,4 +1,3 @@
-
 package com.example.assignment1;
 
 import android.net.Uri;
@@ -17,15 +16,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link AddRestaurant#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class AddRestaurant extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
 
@@ -41,7 +33,6 @@ public class AddRestaurant extends Fragment {
     private Uri selectedImageUri;
     private ActivityResultLauncher<String[]> imagePicker;
 
-    // TODO: Rename and change types of parameters
     private String mParam1;
     private String mParam2;
 
@@ -49,15 +40,6 @@ public class AddRestaurant extends Fragment {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment AddRestaurant.
-     */
-    // TODO: Rename and change types and number of parameters
     public static AddRestaurant newInstance(String param1, String param2) {
         AddRestaurant fragment = new AddRestaurant();
         Bundle args = new Bundle();
@@ -94,6 +76,12 @@ public class AddRestaurant extends Fragment {
                         }
 
                         restaurantImage.setImageURI(selectedImageUri);
+
+                        Toast.makeText(
+                                getContext(),
+                                "Restaurant logo selected",
+                                Toast.LENGTH_SHORT
+                        ).show();
                     }
                 }
         );
@@ -102,23 +90,30 @@ public class AddRestaurant extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View addView = inflater.inflate(R.layout.fragment_add_restaurant, container, false);
 
-        // Declare database and form variable
+        View addView = inflater.inflate(
+                R.layout.fragment_add_restaurant,
+                container,
+                false
+        );
+
+        // Declare database and form variables
         mydManager = new RestaurantDataBaseManager(getActivity());
 
-        // Link variable names declared on top with the UI controls
+        // Link variables with UI controls
         response = addView.findViewById(R.id.response);
+        response.setVisibility(View.GONE);
+
         id = addView.findViewById(R.id.restaurant_ID_txt);
         n = addView.findViewById(R.id.restaurant_name_txt);
         sf = addView.findViewById(R.id.food_style_txt);
         loc = addView.findViewById(R.id.location_txt);
         moc = addView.findViewById(R.id.min_order_charge_txt);
 
-        // Link the restaurant image controls
+        // Link restaurant image controls
         restaurantImage = addView.findViewById(R.id.restaurant_image);
-        selectRestaurantImageButton = addView.findViewById(R.id.select_restaurant_image_button);
+        selectRestaurantImageButton =
+                addView.findViewById(R.id.select_restaurant_image_button);
 
         selectRestaurantImageButton.setOnClickListener(v -> {
             imagePicker.launch(new String[]{"image/*"});
@@ -127,54 +122,93 @@ public class AddRestaurant extends Fragment {
         addButton = addView.findViewById(R.id.add_button);
 
         addButton.setOnClickListener(v -> {
-            boolean recInserted;
+
+            // Check that all required fields have been entered
+            if (id.getText().toString().trim().isEmpty()
+                    || n.getText().toString().trim().isEmpty()
+                    || sf.getText().toString().trim().isEmpty()
+                    || loc.getText().toString().trim().isEmpty()
+                    || moc.getText().toString().trim().isEmpty()) {
+
+                Toast.makeText(
+                        getContext(),
+                        "Please fill in all fields",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
+            }
 
             // Check that the minimum order charge is a valid number
             double minOrderCharge;
 
             try {
-                minOrderCharge = Double.parseDouble(moc.getText().toString());
+                minOrderCharge = Double.parseDouble(
+                        moc.getText().toString().trim()
+                );
 
                 if (minOrderCharge < 0) {
-                    Toast.makeText(getContext(),
+                    Toast.makeText(
+                            getContext(),
                             "Minimum order charge cannot be negative",
-                            Toast.LENGTH_SHORT).show();
+                            Toast.LENGTH_SHORT
+                    ).show();
+
                     return;
                 }
 
             } catch (NumberFormatException e) {
-                Toast.makeText(getContext(),
+
+                Toast.makeText(
+                        getContext(),
                         "Please enter a valid minimum order charge",
-                        Toast.LENGTH_SHORT).show();
+                        Toast.LENGTH_SHORT
+                ).show();
+
                 return;
             }
 
             // Insert input taken from the form into the database
-            recInserted = mydManager.addRow(
-                    id.getText().toString(),
-                    n.getText().toString(),
-                    sf.getText().toString(),
-                    loc.getText().toString(),
+            boolean recInserted = mydManager.addRow(
+                    id.getText().toString().trim(),
+                    n.getText().toString().trim(),
+                    sf.getText().toString().trim(),
+                    loc.getText().toString().trim(),
                     minOrderCharge,
-                    selectedImageUri != null ? selectedImageUri.toString() : null
+                    selectedImageUri != null
+                            ? selectedImageUri.toString()
+                            : null
             );
 
             if (recInserted) {
-                response.setText("The row in the Restaurant table is inserted");
+
+                Toast.makeText(
+                        getContext(),
+                        "Restaurant added successfully!",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                // Clear the form
+                id.setText("");
+                n.setText("");
+                sf.setText("");
+                loc.setText("");
+                moc.setText("");
+
+                // Clear the selected image
+                selectedImageUri = null;
+                restaurantImage.setImageResource(
+                        android.R.drawable.ic_menu_gallery
+                );
+
             } else {
-                response.setText("Sorry, errors when inserting to DB");
+
+                Toast.makeText(
+                        getContext(),
+                        "Restaurant could not be added",
+                        Toast.LENGTH_SHORT
+                ).show();
             }
-
-            // Clear the form
-            id.setText("");
-            n.setText("");
-            sf.setText("");
-            loc.setText("");
-            moc.setText("");
-
-            // Clear the selected image
-            selectedImageUri = null;
-            restaurantImage.setImageResource(android.R.drawable.ic_menu_gallery);
         });
 
         return addView;
