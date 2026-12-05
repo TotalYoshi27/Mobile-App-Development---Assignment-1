@@ -10,9 +10,6 @@
     <item android:id="@+id/addFoodDishRecord"
         android:title="Add Food/Dish Record"
         android:orderInCategory="100" app:showAsAction="ifRoom" />
-    <item android:id="@+id/viewFoodDishRecords"
-        android:title="View Food/Dish Record"
-        android:orderInCategory="100" app:showAsAction="ifRoom" />
     <item android:id="@+id/editFoodDishRecord"
         android:title="Edit Food/Dish Record"
         android:orderInCategory="100" app:showAsAction="ifRoom" />

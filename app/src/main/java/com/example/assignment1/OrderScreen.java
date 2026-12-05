@@ -56,6 +56,9 @@ public class OrderScreen extends AppCompatActivity {
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayShowTitleEnabled(false);
+        }
 
         menuContainer = findViewById(R.id.menuContainer);
         cartSummary = findViewById(R.id.cartSummary);

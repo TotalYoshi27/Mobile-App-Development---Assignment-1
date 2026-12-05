@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Assignment1</string>
+    <string name="app_name">MenuLog</string>
     <string-array name="FoodStyle">
 
         <item>Thai</item>

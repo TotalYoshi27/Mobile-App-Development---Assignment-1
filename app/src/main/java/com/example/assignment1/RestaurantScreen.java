@@ -42,11 +42,6 @@ public class RestaurantScreen extends AppCompatActivity {
             //load AddRecord fragment that has entry form
             loadFragment(new AddRestaurant());
             return true;
-        }
-        else if (id == R.id.viewResRecords){
-            //load ManageRecords fragment for displaying records and clearing records
-            loadFragment(new ViewRestaurant());
-            return true;
         } else if (id == R.id.editResRecords){
             //load Edit Record Fragment that has entry form
             loadFragment(new SelectEditRestaurantV2());

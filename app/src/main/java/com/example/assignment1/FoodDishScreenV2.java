@@ -41,13 +41,7 @@ public class FoodDishScreenV2 extends AppCompatActivity {
             //load AddRecord fragment that has entry form
             loadFragment(new AddFoodDish());
             return true;
-        }
-        else if (id == R.id.viewFoodDishRecords){
-            //load ManageRecords fragment for displaying records and clearing records
-            loadFragment(new ViewFoodDish());
-            return true;
-        }
-        if (id == R.id.editFoodDishRecord){
+        } else if (id == R.id.editFoodDishRecord){
             //load Edit Record Fragment that has entry form
             loadFragment(new SelectEditFoodDish());
             return true;
