@@ -34,7 +34,7 @@ public class AddFoodDish extends Fragment {
     private FoodDishDatabaseV2 mydManager1;
     private TextView response;
     private EditText id, name, resName, ingred, price;
-    private Button addButton;
+    private Button addButton, backButton;
     private Button selectImageButton;
     private ImageView foodDishImage;
 
@@ -212,6 +212,14 @@ public class AddFoodDish extends Fragment {
                 ).show();
             }
         });
+
+        // Link the Back button to the UI
+        backButton = addViewFoodDish.findViewById(R.id.back_to_food_dish_button);
+
+        // Return to the Restaurant Screen when the Back button is clicked
+        backButton.setOnClickListener(v ->
+                requireActivity().getSupportFragmentManager().popBackStack()
+        );
 
         return addViewFoodDish;
     }

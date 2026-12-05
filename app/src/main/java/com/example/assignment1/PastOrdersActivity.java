@@ -19,6 +19,8 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.bumptech.glide.Glide;
+
 public class PastOrdersActivity extends AppCompatActivity {
 
     private RestaurantDataBaseManager databaseManager;
@@ -171,7 +173,11 @@ public class PastOrdersActivity extends AppCompatActivity {
         row.addView(textColumn);
 
         ImageView restaurantLogo = new ImageView(this);
-        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dpToPx(52), dpToPx(52));
+        LinearLayout.LayoutParams logoParams =
+                new LinearLayout.LayoutParams(
+                    dpToPx(64),
+                    dpToPx(64)
+                );
         logoParams.setMargins(dpToPx(8), 0, 0, 0);
         restaurantLogo.setLayoutParams(logoParams);
         restaurantLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -182,65 +188,92 @@ public class PastOrdersActivity extends AppCompatActivity {
 
         card.addView(row);
     }
-
     private void loadDishImage(ImageView imageView, String dishName) {
+
         Cursor cursor = databaseManager.getDishAndRestaurantImages(dishName);
         String imageUri = null;
+
         try {
             if (cursor != null && cursor.moveToFirst()) {
-                imageUri = cursor.getString(cursor.getColumnIndexOrThrow("dish_image_uri"));
+                imageUri = cursor.getString(
+                        cursor.getColumnIndexOrThrow("dish_image_uri")
+                );
             }
         } finally {
-            if (cursor != null) cursor.close();
+            if (cursor != null) {
+                cursor.close();
+            }
         }
 
-        if (imageUri != null && !imageUri.isEmpty()) {
-            try {
-                imageView.setImageURI(Uri.parse(imageUri));
-                if (imageView.getDrawable() != null) return;
-            } catch (Exception ignored) { }
-        }
+        // Set a suitable fallback image.
+        int fallbackImage = android.R.drawable.ic_menu_gallery;
 
         String normalized = dishName.toLowerCase(Locale.ROOT);
-        if (normalized.contains("krabby patty")) {
-            imageView.setImageResource(R.drawable.krabby_patty);
-        } else if (normalized.contains("cucumber") || normalized.contains("tomato")) {
-            imageView.setImageResource(R.drawable.cucumber_tomato_salad);
-        } else {
-            imageView.setImageResource(android.R.drawable.ic_menu_gallery);
-        }
-    }
 
+        if (normalized.contains("krabby patty")) {
+            fallbackImage = R.drawable.krabby_patty;
+        } else if (normalized.contains("cucumber")
+                || normalized.contains("tomato")) {
+            fallbackImage = R.drawable.cucumber_tomato_salad;
+        }
+
+        // Load the image from its saved URI or website URL.
+        Glide.with(this)
+                .load(imageUri)
+                .placeholder(fallbackImage)
+                .error(fallbackImage)
+                .centerCrop()
+                .into(imageView);
+    }
     private void loadRestaurantLogo(ImageView imageView, String dishName) {
+
         Cursor cursor = databaseManager.getDishAndRestaurantImages(dishName);
+
         String imageUri = null;
         String restaurantName = "";
+
         try {
             if (cursor != null && cursor.moveToFirst()) {
-                imageUri = cursor.getString(cursor.getColumnIndexOrThrow("restaurant_image_uri"));
-                restaurantName = cursor.getString(cursor.getColumnIndexOrThrow("restaurant_name"));
+
+                imageUri = cursor.getString(
+                        cursor.getColumnIndexOrThrow("restaurant_image_uri")
+                );
+
+                restaurantName = cursor.getString(
+                        cursor.getColumnIndexOrThrow("restaurant_name")
+                );
             }
         } finally {
-            if (cursor != null) cursor.close();
+            if (cursor != null) {
+                cursor.close();
+            }
         }
 
-        if (imageUri != null && !imageUri.isEmpty()) {
-            try {
-                imageView.setImageURI(Uri.parse(imageUri));
-                if (imageView.getDrawable() != null) return;
-            } catch (Exception ignored) { }
-        }
+        // Choose a fallback logo.
+        int fallbackImage = android.R.drawable.ic_menu_gallery;
 
-        String normalized = restaurantName == null ? "" : restaurantName.toLowerCase(Locale.ROOT);
+        String normalized = restaurantName == null
+                ? ""
+                : restaurantName.toLowerCase(Locale.ROOT);
+
         if (normalized.contains("krusty") || normalized.contains("krab")) {
-            imageView.setImageResource(R.drawable.krusty_krab_logo);
-        } else if (normalized.contains("macca") || normalized.contains("mc donald")) {
-            imageView.setImageResource(R.drawable.macca_logo);
-        } else if (normalized.contains("woolworth") || normalized.contains("woolies")) {
-            imageView.setImageResource(R.drawable.woolies_logo);
-        } else {
-            imageView.setImageResource(android.R.drawable.ic_menu_gallery);
+            fallbackImage = R.drawable.krusty_krab_logo;
+
+        } else if (normalized.contains("woolworth")
+                || normalized.contains("woolies")) {
+            fallbackImage = R.drawable.woolies_logo;
+
+        } else if (normalized.contains("thai paragon")) {
+            fallbackImage = R.drawable.thai_paragon_logo;
         }
+
+        // Load the actual restaurant logo.
+        Glide.with(this)
+                .load(imageUri)
+                .placeholder(fallbackImage)
+                .error(fallbackImage)
+                .fitCenter()
+                .into(imageView);
     }
 
     private GradientDrawable makeImageBackground() {

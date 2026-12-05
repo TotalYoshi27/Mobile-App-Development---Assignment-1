@@ -67,6 +67,8 @@ public class RestaurantScreen extends AppCompatActivity {
         // with new Fragment
         FragmentTransaction fragmentTransaction = fm.beginTransaction();
         fragmentTransaction.replace(R.id.frameLayout, fragment);
+        // Add the previous Fragment to the back stack
+        fragmentTransaction.addToBackStack(null);
         fragmentTransaction.commit(); // save the changes
     }
 }

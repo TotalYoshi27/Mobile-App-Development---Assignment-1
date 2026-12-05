@@ -30,6 +30,8 @@ import java.util.Map;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import com.bumptech.glide.Glide;
+
 public class OrderScreen extends AppCompatActivity {
 
     private LinearLayout menuContainer;
@@ -141,6 +143,33 @@ public class OrderScreen extends AppCompatActivity {
         }
 
         return super.onOptionsItemSelected(item);
+    }
+
+    // Return the fallback image for each restaurant.
+    private int getRestaurantFallbackImage(String restaurantName) {
+
+        if (restaurantName == null) {
+            return android.R.drawable.ic_menu_gallery;
+        }
+
+        String normalized = restaurantName.trim().toLowerCase(Locale.ROOT);
+
+        if (normalized.contains("krusty")
+                || normalized.contains("krab")) {
+
+            return R.drawable.krusty_krab_logo;
+
+        } else if (normalized.contains("woolworth")
+                || normalized.contains("woolies")) {
+
+            return R.drawable.woolies_logo;
+
+        } else if (normalized.contains("thai paragon")) {
+
+            return R.drawable.thai_paragon_logo;
+        }
+
+        return android.R.drawable.ic_menu_gallery;
     }
 
     // Convert dp measurements into pixels.
@@ -267,8 +296,8 @@ public class OrderScreen extends AppCompatActivity {
 
         LinearLayout.LayoutParams dishImageParams =
                 new LinearLayout.LayoutParams(
-                        dpToPx(105),
-                        dpToPx(105)
+                        dpToPx(115),
+                        dpToPx(115)
                 );
 
         dishImageParams.setMargins(0, 0, dpToPx(12), 0);
@@ -288,19 +317,13 @@ public class OrderScreen extends AppCompatActivity {
         dishImage.setBackground(imageBackground);
         dishImage.setClipToOutline(true);
 
-        if (dishImageUri != null && !dishImageUri.isEmpty()) {
-            try {
-                dishImage.setImageURI(Uri.parse(dishImageUri));
-            } catch (Exception e) {
-                dishImage.setImageResource(
-                        android.R.drawable.ic_menu_gallery
-                );
-            }
-        } else {
-            dishImage.setImageResource(
-                    android.R.drawable.ic_menu_gallery
-            );
-        }
+        // Load the food/dish image using Glide.
+        Glide.with(this)
+                .load(dishImageUri)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .centerCrop()
+                .into(dishImage);
 
         mainLayout.addView(dishImage);
 
@@ -363,8 +386,8 @@ public class OrderScreen extends AppCompatActivity {
 
         LinearLayout.LayoutParams logoParams =
                 new LinearLayout.LayoutParams(
-                        dpToPx(42),
-                        dpToPx(42)
+                        dpToPx(52),
+                        dpToPx(52)
                 );
 
         logoParams.setMargins(0, 0, dpToPx(8), 0);
@@ -377,25 +400,27 @@ public class OrderScreen extends AppCompatActivity {
         logoBackground.setCornerRadius(dpToPx(8));
         restaurantLogo.setBackground(logoBackground);
 
-        if (restaurant != null &&
-                restaurant.imageUri != null &&
-                !restaurant.imageUri.isEmpty()) {
+        // Load the restaurant logo using Glide.
+        // Retrieve the restaurant image URI.
+        String restaurantImageUri = null;
+        String restaurantName = restaurantReference;
 
-            try {
-                restaurantLogo.setImageURI(
-                        Uri.parse(restaurant.imageUri)
-                );
-            } catch (Exception e) {
-                restaurantLogo.setImageResource(
-                        android.R.drawable.ic_menu_gallery
-                );
-            }
-
-        } else {
-            restaurantLogo.setImageResource(
-                    android.R.drawable.ic_menu_gallery
-            );
+        if (restaurant != null) {
+            restaurantImageUri = restaurant.imageUri;
+            restaurantName = restaurant.name;
         }
+
+        // Get the restaurant-specific fallback image.
+                int fallbackImage = getRestaurantFallbackImage(restaurantName);
+
+        // Load the restaurant logo using Glide.
+                Glide.with(this)
+                        .load(restaurantImageUri)
+                        .placeholder(fallbackImage)
+                        .error(fallbackImage)
+                        .fallback(fallbackImage)
+                        .fitCenter()
+                        .into(restaurantLogo);
 
         restaurantRow.addView(restaurantLogo);
 
@@ -659,14 +684,13 @@ public class OrderScreen extends AppCompatActivity {
                 dishImage.setLayoutParams(imageParams);
                 dishImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
-                try {
-                    dishImage.setImageURI(
-                            Uri.parse(item.dishImageUri)
-                    );
-                } catch (Exception e) {
-                    dishImage.setImageResource(
-                            android.R.drawable.ic_menu_gallery);
-                }
+                // Load the dish image in the order review.
+                Glide.with(this)
+                        .load(item.dishImageUri)
+                        .placeholder(android.R.drawable.ic_menu_gallery)
+                        .error(android.R.drawable.ic_menu_gallery)
+                        .centerCrop()
+                        .into(dishImage);
 
                 dishLayout.addView(dishImage);
             }

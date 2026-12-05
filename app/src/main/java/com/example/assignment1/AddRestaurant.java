@@ -25,7 +25,7 @@ public class AddRestaurant extends Fragment {
     private RestaurantDataBaseManager mydManager;
     private TextView response;
     private EditText id, n, sf, loc, moc;
-    private Button addButton;
+    private Button addButton, backButton;
 
     // Variables for restaurant image
     private ImageView restaurantImage;
@@ -210,6 +210,14 @@ public class AddRestaurant extends Fragment {
                 ).show();
             }
         });
+
+        // Link the Back button to the UI
+        backButton = addView.findViewById(R.id.back_to_restaurant_button);
+
+        // Return to the Restaurant Screen when the Back button is clicked
+        backButton.setOnClickListener(v ->
+                requireActivity().getSupportFragmentManager().popBackStack()
+        );
 
         return addView;
     }
