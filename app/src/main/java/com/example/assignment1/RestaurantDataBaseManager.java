@@ -80,6 +80,33 @@ public class RestaurantDataBaseManager {
         }
     }
 
+    // Generate the next available Restaurant ID.
+    public String getNextRestaurantID() {
+
+        SQLiteDatabase readableDB = helper.getReadableDatabase();
+
+        int nextID = 1;
+
+        while (true) {
+
+            Cursor cursor = readableDB.rawQuery(
+                    "SELECT Restaurant_ID FROM " + DB_TABLE +
+                            " WHERE Restaurant_ID = ?",
+                    new String[]{String.valueOf(nextID)}
+            );
+
+            boolean idExists = cursor.moveToFirst();
+
+            cursor.close();
+
+            if (!idExists) {
+                return String.valueOf(nextID);
+            }
+
+            nextID++;
+        }
+    }
+
 
     // To retrieve restaurant data from array - Original
     /*
@@ -111,7 +138,15 @@ public class RestaurantDataBaseManager {
                 "Location", "Minimum_Order_Charge"
         };
 
-        Cursor cursor = db.query(DB_TABLE, columns, null, null, null, null, null);
+        Cursor cursor = db.query(
+                DB_TABLE,
+                columns,
+                null,
+                null,
+                null,
+                null,
+                "CAST(Restaurant_ID AS INTEGER) ASC"
+        );
 
         try {
             while (cursor.moveToNext()) {
@@ -330,7 +365,8 @@ public class RestaurantDataBaseManager {
     // To gather all records of restaurant Database
     public Cursor getAllResRecords() {
         SQLiteDatabase db = this.helper.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + DB_TABLE, null);
+        return db.rawQuery("SELECT * FROM " + DB_TABLE  +
+                " ORDER BY CAST(Restaurant_ID AS INTEGER) ASC", null);
     }
 
     public Cursor getResByID(String resID) {

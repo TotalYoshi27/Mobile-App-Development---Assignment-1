@@ -73,6 +73,33 @@ public class FoodDishDatabaseV2 {
         }
     }
 
+    // Generate the next available Food/Dish ID.
+    public String getNextFoodDishID() {
+
+        SQLiteDatabase readableDB = helper.getReadableDatabase();
+
+        int nextID = 1;
+
+        while (true) {
+
+            Cursor cursor = readableDB.rawQuery(
+                    "SELECT food_dish_ID FROM " + DB_TABLE1 +
+                            " WHERE food_dish_ID = ?",
+                    new String[]{String.valueOf(nextID)}
+            );
+
+            boolean idExists = cursor.moveToFirst();
+
+            cursor.close();
+
+            if (!idExists) {
+                return String.valueOf(nextID);
+            }
+
+            nextID++;
+        }
+    }
+
     // To retrieve foodDish data from array
     public ArrayList<String> retrieveRowsFoodDish() {
 
@@ -93,7 +120,7 @@ public class FoodDishDatabaseV2 {
                 null,
                 null,
                 null,
-                null
+                "CAST(food_dish_ID AS INTEGER) ASC"
         );
 
         try {
@@ -250,7 +277,8 @@ public class FoodDishDatabaseV2 {
     // To gather all records of foodDish Database
     public Cursor getAllFoodDishRecords() {
         SQLiteDatabase db = this.helper.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM " + DB_TABLE1, null);
+        return db.rawQuery("SELECT * FROM " + DB_TABLE1  +
+                " ORDER BY CAST(food_dish_ID AS INTEGER) ASC", null);
     }
 
     // To retrieve a Food/Dish record based on its ID

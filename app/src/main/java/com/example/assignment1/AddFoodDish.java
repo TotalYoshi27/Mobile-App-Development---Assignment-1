@@ -110,7 +110,16 @@ public class AddFoodDish extends Fragment {
 
         // Link variables with UI controls
         response = addViewFoodDish.findViewById(R.id.response);
+
         id = addViewFoodDish.findViewById(R.id.food_dish_ID_txt);
+        // Automatically generate the next available Food/Dish ID.
+        id.setText(mydManager1.getNextFoodDishID());
+        // Prevent the administrator from manually changing the ID.
+        id.setFocusable(false);
+        id.setFocusableInTouchMode(false);
+        id.setCursorVisible(false);
+        id.setClickable(false);
+
         name = addViewFoodDish.findViewById(R.id.food_dish_name_txt);
         resName = addViewFoodDish.findViewById(R.id.restaurant_txt);
         ingred = addViewFoodDish.findViewById(R.id.ingredients_txt);
@@ -181,8 +190,8 @@ public class AddFoodDish extends Fragment {
                             Toast.LENGTH_SHORT
                     ).show();
 
-                    // Clear the form
-                    id.setText("");
+                    // Clear the form and generate the next available ID.
+                    id.setText(mydManager1.getNextFoodDishID());
                     name.setText("");
                     resName.setText("");
                     ingred.setText("");

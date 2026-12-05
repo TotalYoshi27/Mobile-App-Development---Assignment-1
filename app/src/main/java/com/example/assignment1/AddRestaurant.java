@@ -105,6 +105,14 @@ public class AddRestaurant extends Fragment {
         response.setVisibility(View.GONE);
 
         id = addView.findViewById(R.id.restaurant_ID_txt);
+        // Automatically generate the next available Restaurant ID.
+        id.setText(mydManager.getNextRestaurantID());
+        // Prevent the administrator from manually changing the ID.
+        id.setFocusable(false);
+        id.setFocusableInTouchMode(false);
+        id.setCursorVisible(false);
+        id.setClickable(false);
+
         n = addView.findViewById(R.id.restaurant_name_txt);
         sf = addView.findViewById(R.id.food_style_txt);
         loc = addView.findViewById(R.id.location_txt);
@@ -188,8 +196,8 @@ public class AddRestaurant extends Fragment {
                         Toast.LENGTH_SHORT
                 ).show();
 
-                // Clear the form
-                id.setText("");
+                // Clear the form and generate the next available ID.
+                id.setText(mydManager.getNextRestaurantID());
                 n.setText("");
                 sf.setText("");
                 loc.setText("");
