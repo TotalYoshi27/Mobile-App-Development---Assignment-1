@@ -12,6 +12,15 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+        <Button
+            android:id="@+id/backToViewFoodDishButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="← Back to View Food/Dish"
+            android:textAllCaps="false"
+            android:backgroundTint="#7048B7"
+            android:textColor="#FFFFFF" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

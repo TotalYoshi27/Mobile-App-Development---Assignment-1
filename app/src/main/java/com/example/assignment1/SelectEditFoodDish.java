@@ -23,7 +23,7 @@ public class SelectEditFoodDish extends Fragment {
     private Spinner foodDishSpinner;
     private List<String> foodDishID;
     private FoodDishDatabaseV2 mydManager;
-    private Button editFoodDishButton;
+    private Button editFoodDishButton, backToViewFoodDishButton;
 
     public SelectEditFoodDish() {
         // Required empty public constructor
@@ -43,6 +43,10 @@ public class SelectEditFoodDish extends Fragment {
         // Link variable names declared on top with the UI controls
         foodDishSpinner = editView.findViewById(R.id.food_dish_spinner);
         editFoodDishButton = editView.findViewById(R.id.editFoodDishButton);
+        backToViewFoodDishButton = editView.findViewById(R.id.backToViewFoodDishButton);
+        backToViewFoodDishButton.setOnClickListener(v ->
+                requireActivity().getSupportFragmentManager().popBackStack()
+        );
 
         mydManager = new FoodDishDatabaseV2(requireContext());
         foodDishID = new ArrayList<>();

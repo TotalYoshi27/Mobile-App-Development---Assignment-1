@@ -40,7 +40,7 @@ public class SelectEditRestaurantV2 extends Fragment {
     private Spinner restaurantSpinner;
     private List<String> restaurantID;
     private RestaurantDataBaseManager mydManager;
-    private Button editRestaurantButton;
+    private Button editRestaurantButton, backToViewResButton;;
 
     public SelectEditRestaurantV2() {
         // Required empty public constructor
@@ -134,6 +134,12 @@ public class SelectEditRestaurantV2 extends Fragment {
         //link variable names declared on top with the UI controls
         restaurantSpinner = editView.findViewById(R.id.restaurant_spinner);
         editRestaurantButton = editView.findViewById(R.id.editRestaurantButton);
+        backToViewResButton = editView.findViewById(R.id.backToViewRestaurantButton);
+
+        // Return to the Restaurant records screen
+        backToViewResButton.setOnClickListener(v ->
+                requireActivity().getSupportFragmentManager().popBackStack()
+        );
 
         mydManager = new RestaurantDataBaseManager(getContext());
         restaurantID = new ArrayList<>();
