@@ -21,48 +21,62 @@ public class FoodDishScreenV2 extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
+        // Display the application name only once.
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayShowTitleEnabled(false);
+        }
+
         // Display the Food/Dish records immediately when this screen opens.
         if (savedInstanceState == null) {
             loadFragment(new ViewFoodDish());
         }
     }
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         MenuInflater inflater = getMenuInflater();
         inflater.inflate(R.menu.fooddish, menu);
         return true;
     }
-    // To link menu items to food/dish pages
+
+    // To link menu items to Food/Dish pages.
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        // Handle item selection.
         int id = item.getItemId();
-        if (id == R.id.addFoodDishRecord){
-            //load AddRecord fragment that has entry form
+
+        if (id == R.id.addFoodDishRecord) {
+            // Load Add Food/Dish fragment.
             loadFragment(new AddFoodDish());
             return true;
-        } else if (id == R.id.editFoodDishRecord){
-            //load Edit Record Fragment that has entry form
+
+        } else if (id == R.id.editFoodDishRecord) {
+            // Load Edit Food/Dish fragment.
             loadFragment(new SelectEditFoodDish());
             return true;
-        } else if(id == R.id.adminHome) {
-            //To go back to main admin screen
-            Intent nextIntent = new Intent(FoodDishScreenV2.this, MainAdminScreen.class);
+
+        } else if (id == R.id.adminHome) {
+            // Return to the main admin screen.
+            Intent nextIntent = new Intent(
+                    FoodDishScreenV2.this,
+                    MainAdminScreen.class
+            );
+
             startActivity(nextIntent);
+            finish();
             return true;
         }
-        else return super.onOptionsItemSelected(item);
+
+        return super.onOptionsItemSelected(item);
     }
-    // To transition to next fragment
-    public void loadFragment(Fragment fragment){
-        //create an instance of FragmentManager
-        androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
-        // create a FragmentTransaction to begin the transaction and replace the Fragment
-        // with new Fragment
-        FragmentTransaction fragmentTransaction = fm.beginTransaction();
+
+    // To transition to the next fragment.
+    public void loadFragment(Fragment fragment) {
+        androidx.fragment.app.FragmentManager fm =
+                getSupportFragmentManager();
+        FragmentTransaction fragmentTransaction =
+                fm.beginTransaction();
         fragmentTransaction.replace(R.id.frameLayout, fragment);
-        // Add the previous Fragment to the back stack
         fragmentTransaction.addToBackStack(null);
-        fragmentTransaction.commit(); // save the changes
+        fragmentTransaction.commit();
     }
 }
