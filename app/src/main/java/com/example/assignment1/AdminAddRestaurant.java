@@ -16,13 +16,13 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public class AddRestaurant extends Fragment {
+public class AdminAddRestaurant extends Fragment {
 
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
 
     // Declare variables
-    private RestaurantDataBaseManager mydManager;
+    private RestaurantDatabaseManager mydManager;
     private TextView response;
     private EditText id, n, sf, loc, moc;
     private Button addButton, backButton;
@@ -36,12 +36,12 @@ public class AddRestaurant extends Fragment {
     private String mParam1;
     private String mParam2;
 
-    public AddRestaurant() {
+    public AdminAddRestaurant() {
         // Required empty public constructor
     }
 
-    public static AddRestaurant newInstance(String param1, String param2) {
-        AddRestaurant fragment = new AddRestaurant();
+    public static AdminAddRestaurant newInstance(String param1, String param2) {
+        AdminAddRestaurant fragment = new AdminAddRestaurant();
         Bundle args = new Bundle();
         args.putString(ARG_PARAM1, param1);
         args.putString(ARG_PARAM2, param2);
@@ -92,13 +92,13 @@ public class AddRestaurant extends Fragment {
                              Bundle savedInstanceState) {
 
         View addView = inflater.inflate(
-                R.layout.fragment_add_restaurant,
+                R.layout.fragment_admin_add_restaurant,
                 container,
                 false
         );
 
         // Declare database and form variables
-        mydManager = new RestaurantDataBaseManager(getActivity());
+        mydManager = new RestaurantDatabaseManager(getActivity());
 
         // Link variables with UI controls
         response = addView.findViewById(R.id.response);

@@ -6,7 +6,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DividerItemDecoration;
@@ -17,17 +16,17 @@ import java.util.ArrayList;
 
 /**
  * A simple {@link Fragment} subclass.
- * Use the {@link ViewRestaurant#newInstance} factory method to
+ * Use the {@link AdminViewRestaurant#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class ViewRestaurant extends Fragment {
+public class AdminViewRestaurant extends Fragment {
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
     // Declare Variables
-    private RestaurantDataBaseManager mydManger;
+    private RestaurantDatabaseManager mydManger;
     private TextView displayMessage;
     RecyclerView RestaurantRecord;
     private Button showRecords, clearRecords;
@@ -37,7 +36,7 @@ public class ViewRestaurant extends Fragment {
     private String mParam1;
     private String mParam2;
 
-    public ViewRestaurant() {
+    public AdminViewRestaurant() {
         // Required empty public constructor
     }
 
@@ -50,8 +49,8 @@ public class ViewRestaurant extends Fragment {
      * @return A new instance of fragment ViewRestaurant.
      */
     // TODO: Rename and change types and number of parameters
-    public static ViewRestaurant newInstance(String param1, String param2) {
-        ViewRestaurant fragment = new ViewRestaurant();
+    public static AdminViewRestaurant newInstance(String param1, String param2) {
+        AdminViewRestaurant fragment = new AdminViewRestaurant();
         Bundle args = new Bundle();
         args.putString(ARG_PARAM1, param1);
         args.putString(ARG_PARAM2, param2);
@@ -72,8 +71,8 @@ public class ViewRestaurant extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View manageView = inflater.inflate(R.layout.fragment_view_restaurant, container, false);
-        mydManger = new RestaurantDataBaseManager(getActivity());
+        View manageView = inflater.inflate(R.layout.fragment_admin_view_restaurant, container, false);
+        mydManger = new RestaurantDatabaseManager(getActivity());
         mydManger.openReadable();
 
         //link variable names declared on top with the UI controls

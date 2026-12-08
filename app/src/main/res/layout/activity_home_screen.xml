@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F7F7FA"
-    tools:context=".Home">
+    tools:context=".HomeScreen">
 
     <ScrollView
         android:layout_width="0dp"

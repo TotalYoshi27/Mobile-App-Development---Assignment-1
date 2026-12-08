@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F6F7FB"
-    tools:context=".MainAdminScreen">
+    tools:context=".CustomerMainScreen">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -20,14 +20,29 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="Administration"
-            android:textColor="#20243A"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Welcome to MenuLog"
+                android:textColor="#20243A"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:src="@drawable/menulog_logo"
+                android:contentDescription="MenuLog logo"
+                android:scaleType="fitCenter" />
+
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
@@ -35,35 +50,33 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="32dp"
             android:gravity="center"
-            android:text="Choose what you want to manage"
+            android:text="What would you like to do today?"
             android:textColor="#697086"
             android:textSize="15sp" />
 
         <Button
-            android:id="@+id/toResturantScreen"
+            android:id="@+id/toOrderScreen"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:onClick="toResScreen"
-            android:text="Restaurant Management"
+            android:onClick="toOrderScreen"
+            android:text="Create an Order"
             android:textAllCaps="false"
             android:textSize="16sp" />
 
         <Button
-            android:id="@+id/toFoodDishScreen"
+            android:id="@+id/viewPastOrders"
             android:layout_width="match_parent"
-            android:layout_height="58dp"
+            android:layout_height="56dp"
             android:layout_marginTop="12dp"
-            android:onClick="toFoodDishScreen"
-            android:text="Food &amp; Dish Management"
+            android:text="View Past Orders"
             android:textAllCaps="false"
             android:textSize="16sp" />
 
         <Button
-            android:id="@+id/adminLogout"
+            android:id="@+id/customerLogout"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="28dp"
-            android:onClick="logout"
             android:text="Log Out"
             android:textAllCaps="false" />
 

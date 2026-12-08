@@ -9,7 +9,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.SecretKeyFactory;
@@ -59,12 +58,12 @@ public class LoginScreen extends AppCompatActivity {
                 // Compare the entered credentials against their salted hashes.
                 if (matchesHash(username, ADMIN_USERNAME_SALT, ADMIN_USERNAME_HASH)
                         && matchesHash(password, ADMIN_PASSWORD_SALT, ADMIN_PASSWORD_HASH)) {
-                    Intent nextIntent = new Intent(LoginScreen.this, MainAdminScreen.class);
+                    Intent nextIntent = new Intent(LoginScreen.this, AdminMainScreen.class);
                     nextIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(nextIntent);
                 } else if (matchesHash(username, CUSTOMER_USERNAME_SALT, CUSTOMER_USERNAME_HASH)
                         && matchesHash(password, CUSTOMER_PASSWORD_SALT, CUSTOMER_PASSWORD_HASH)) {
-                    Intent nextIntent = new Intent(LoginScreen.this, MainCustomerScreen.class);
+                    Intent nextIntent = new Intent(LoginScreen.this, CustomerMainScreen.class);
                     nextIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(nextIntent);
                 } else {

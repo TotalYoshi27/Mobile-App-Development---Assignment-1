@@ -11,12 +11,12 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 
-public class FoodDishScreenV2 extends AppCompatActivity {
+public class AdminFoodDishScreen extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_food_dish_screen_v2);
+        setContentView(R.layout.activity_admin_food_dish_screen);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -28,7 +28,7 @@ public class FoodDishScreenV2 extends AppCompatActivity {
 
         // Display the Food/Dish records immediately when this screen opens.
         if (savedInstanceState == null) {
-            loadFragment(new ViewFoodDish());
+            loadFragment(new AdminViewFoodDish());
         }
     }
 
@@ -46,19 +46,19 @@ public class FoodDishScreenV2 extends AppCompatActivity {
 
         if (id == R.id.addFoodDishRecord) {
             // Load Add Food/Dish fragment.
-            loadFragment(new AddFoodDish());
+            loadFragment(new AdminAddFoodDish());
             return true;
 
         } else if (id == R.id.editFoodDishRecord) {
             // Load Edit Food/Dish fragment.
-            loadFragment(new SelectEditFoodDish());
+            loadFragment(new AdminSelectEditFoodDish());
             return true;
 
         } else if (id == R.id.adminHome) {
             // Return to the main admin screen.
             Intent nextIntent = new Intent(
-                    FoodDishScreenV2.this,
-                    MainAdminScreen.class
+                    AdminFoodDishScreen.this,
+                    AdminMainScreen.class
             );
 
             startActivity(nextIntent);

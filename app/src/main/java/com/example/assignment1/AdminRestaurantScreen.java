@@ -11,12 +11,12 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 
-public class RestaurantScreen extends AppCompatActivity {
+public class AdminRestaurantScreen extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_restaurant_screen);
+        setContentView(R.layout.activity_admin_restaurant_screen);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -28,7 +28,7 @@ public class RestaurantScreen extends AppCompatActivity {
 
         // Display the Restaurant records immediately when this screen opens.
         if (savedInstanceState == null) {
-            loadFragment(new ViewRestaurant());
+            loadFragment(new AdminViewRestaurant());
         }
     }
 
@@ -46,19 +46,19 @@ public class RestaurantScreen extends AppCompatActivity {
 
         if (id == R.id.addResRecord) {
             // Load Add Restaurant fragment.
-            loadFragment(new AddRestaurant());
+            loadFragment(new AdminAddRestaurant());
             return true;
 
         } else if (id == R.id.editResRecords) {
             // Load Edit Restaurant fragment.
-            loadFragment(new SelectEditRestaurantV2());
+            loadFragment(new AdminSelectEditRestaurant());
             return true;
 
         } else if (id == R.id.adminHome) {
             // Return to the main admin screen.
             Intent nextIntent = new Intent(
-                    RestaurantScreen.this,
-                    MainAdminScreen.class
+                    AdminRestaurantScreen.this,
+                    AdminMainScreen.class
             );
 
             startActivity(nextIntent);

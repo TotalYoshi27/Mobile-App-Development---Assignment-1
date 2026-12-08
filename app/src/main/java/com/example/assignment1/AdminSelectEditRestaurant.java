@@ -1,7 +1,5 @@
 package com.example.assignment1;
 
-import android.annotation.SuppressLint;
-import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 
@@ -11,7 +9,6 @@ import androidx.fragment.app.FragmentTransaction;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 
@@ -23,10 +20,10 @@ import android.widget.Toast;
 
 /**
  * A simple {@link Fragment} subclass.
- * Use the {@link SelectEditRestaurantV2#newInstance} factory method to
+ * Use the {@link AdminSelectEditRestaurant#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class SelectEditRestaurantV2 extends Fragment {
+public class AdminSelectEditRestaurant extends Fragment {
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -39,10 +36,10 @@ public class SelectEditRestaurantV2 extends Fragment {
 
     private Spinner restaurantSpinner;
     private List<String> restaurantID;
-    private RestaurantDataBaseManager mydManager;
+    private RestaurantDatabaseManager mydManager;
     private Button editRestaurantButton, backToViewResButton;;
 
-    public SelectEditRestaurantV2() {
+    public AdminSelectEditRestaurant() {
         // Required empty public constructor
     }
 
@@ -55,8 +52,8 @@ public class SelectEditRestaurantV2 extends Fragment {
      * @return A new instance of fragment SelectEditRestaurantV2.
      */
     // TODO: Rename and change types and number of parameters
-    public static SelectEditRestaurantV2 newInstance(String param1, String param2) {
-        SelectEditRestaurantV2 fragment = new SelectEditRestaurantV2();
+    public static AdminSelectEditRestaurant newInstance(String param1, String param2) {
+        AdminSelectEditRestaurant fragment = new AdminSelectEditRestaurant();
         Bundle args = new Bundle();
         args.putString(ARG_PARAM1, param1);
         args.putString(ARG_PARAM2, param2);
@@ -129,7 +126,7 @@ public class SelectEditRestaurantV2 extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View editView = inflater.inflate(R.layout.fragment_select_edit_restaurant_v2, container, false);
+        View editView = inflater.inflate(R.layout.fragment_admin_select_edit_restaurant, container, false);
 
         //link variable names declared on top with the UI controls
         restaurantSpinner = editView.findViewById(R.id.restaurant_spinner);
@@ -141,7 +138,7 @@ public class SelectEditRestaurantV2 extends Fragment {
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
 
-        mydManager = new RestaurantDataBaseManager(getContext());
+        mydManager = new RestaurantDatabaseManager(getContext());
         restaurantID = new ArrayList<>();
 
         // Retrieve all Restaurant IDs from RestaurantDataBaseManager
@@ -185,7 +182,7 @@ public class SelectEditRestaurantV2 extends Fragment {
                 Bundle bundle = new Bundle();
                 bundle.putString("RestaurantID", selectedRestaurantId);
 
-                EditRestaurant editRestaurant = new EditRestaurant();
+                AdminEditRestaurant editRestaurant = new AdminEditRestaurant();
                 editRestaurant.setArguments(bundle);
 
                 //create an instance of FragmentManager

@@ -18,9 +18,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public class EditFoodDish extends Fragment {
+public class AdminEditFoodDish extends Fragment {
 
-    private FoodDishDatabaseV2 FoodDishDatabase;
+    private FoodDishDatabaseManager FoodDishDatabase;
     private TextView response;
     private EditText id, dn, res, ingredients, price;
     private Button edit, delete, backButton;
@@ -34,7 +34,7 @@ public class EditFoodDish extends Fragment {
     // To select an image from the device
     private ActivityResultLauncher<String[]> imagePicker;
 
-    public EditFoodDish() {
+    public AdminEditFoodDish() {
         // Required empty public constructor
     }
 
@@ -76,7 +76,7 @@ public class EditFoodDish extends Fragment {
                              Bundle savedInstanceState) {
 
         View editView = inflater.inflate(
-                R.layout.fragment_edit_food_dish,
+                R.layout.fragment_admin_edit_food_dish,
                 container,
                 false
         );
@@ -107,7 +107,7 @@ public class EditFoodDish extends Fragment {
 
         foodDishImage = editView.findViewById(R.id.food_dish_image);
 
-        FoodDishDatabase = new FoodDishDatabaseV2(requireContext());
+        FoodDishDatabase = new FoodDishDatabaseManager(requireContext());
 
         // To select a new Food/Dish image
         selectImageButton.setOnClickListener(v -> {

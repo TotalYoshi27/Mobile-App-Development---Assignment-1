@@ -17,10 +17,10 @@ import java.util.ArrayList;
 
 /**
  * A simple {@link Fragment} subclass.
- * Use the {@link ViewFoodDish#newInstance} factory method to
+ * Use the {@link AdminViewFoodDish#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class ViewFoodDish extends Fragment {
+public class AdminViewFoodDish extends Fragment {
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -31,14 +31,14 @@ public class ViewFoodDish extends Fragment {
     private String mParam1;
     private String mParam2;
     // Declare Variables
-    private FoodDishDatabaseV2 mydManger;
+    private FoodDishDatabaseManager mydManger;
     private TextView displayMessage;
     RecyclerView FoodDishRecord;
     private Button showRecords, clearRecords;
 
     ArrayList<String> tableContent;
 
-    public ViewFoodDish() {
+    public AdminViewFoodDish() {
         // Required empty public constructor
     }
 
@@ -51,8 +51,8 @@ public class ViewFoodDish extends Fragment {
      * @return A new instance of fragment ViewFoodDish.
      */
     // TODO: Rename and change types and number of parameters
-    public static ViewFoodDish newInstance(String param1, String param2) {
-        ViewFoodDish fragment = new ViewFoodDish();
+    public static AdminViewFoodDish newInstance(String param1, String param2) {
+        AdminViewFoodDish fragment = new AdminViewFoodDish();
         Bundle args = new Bundle();
         args.putString(ARG_PARAM1, param1);
         args.putString(ARG_PARAM2, param2);
@@ -73,8 +73,8 @@ public class ViewFoodDish extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View manageView = inflater.inflate(R.layout.fragment_view_food_dish, container, false);
-        mydManger = new FoodDishDatabaseV2(getActivity());
+        View manageView = inflater.inflate(R.layout.fragment_admin_view_food_dish, container, false);
+        mydManger = new FoodDishDatabaseManager(getActivity());
         mydManger.openReadable();
 
         //link variable names declared on top with the UI controls

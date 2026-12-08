@@ -19,10 +19,10 @@ import android.widget.Toast;
 
 /**
  * A simple {@link Fragment} subclass.
- * Use the {@link AddFoodDish#newInstance} factory method to
+ * Use the {@link AdminAddFoodDish#newInstance} factory method to
  * create an instance of this fragment.
  */
-public class AddFoodDish extends Fragment {
+public class AdminAddFoodDish extends Fragment {
 
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
@@ -31,7 +31,7 @@ public class AddFoodDish extends Fragment {
     private String mParam2;
 
     // Declare variables
-    private FoodDishDatabaseV2 mydManager1;
+    private FoodDishDatabaseManager mydManager1;
     private TextView response;
     private EditText id, name, resName, ingred, price;
     private Button addButton, backButton;
@@ -44,12 +44,12 @@ public class AddFoodDish extends Fragment {
     // To select an image from the device
     private ActivityResultLauncher<String[]> imagePicker;
 
-    public AddFoodDish() {
+    public AdminAddFoodDish() {
         // Required empty public constructor
     }
 
-    public static AddFoodDish newInstance(String param1, String param2) {
-        AddFoodDish fragment = new AddFoodDish();
+    public static AdminAddFoodDish newInstance(String param1, String param2) {
+        AdminAddFoodDish fragment = new AdminAddFoodDish();
         Bundle args = new Bundle();
         args.putString(ARG_PARAM1, param1);
         args.putString(ARG_PARAM2, param2);
@@ -100,13 +100,13 @@ public class AddFoodDish extends Fragment {
                              Bundle savedInstanceState) {
 
         View addViewFoodDish = inflater.inflate(
-                R.layout.fragment_add_food_dish,
+                R.layout.fragment_admin_add_food_dish,
                 container,
                 false
         );
 
         // Declare database and form variables
-        mydManager1 = new FoodDishDatabaseV2(getActivity());
+        mydManager1 = new FoodDishDatabaseManager(getActivity());
 
         // Link variables with UI controls
         response = addViewFoodDish.findViewById(R.id.response);

@@ -19,7 +19,6 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.net.Uri;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.ScrollView;
@@ -32,13 +31,13 @@ import java.util.Date;
 
 import com.bumptech.glide.Glide;
 
-public class OrderScreen extends AppCompatActivity {
+public class CustomerOrderScreen extends AppCompatActivity {
 
     private LinearLayout menuContainer;
     private TextView cartSummary;
 
-    private FoodDishDatabaseV2 foodDatabase;
-    private RestaurantDataBaseManager restaurantDatabase;
+    private FoodDishDatabaseManager foodDatabase;
+    private RestaurantDatabaseManager restaurantDatabase;
 
     private final Map<String, RestaurantInfo> restaurants =
             new LinkedHashMap<>();
@@ -52,7 +51,7 @@ public class OrderScreen extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_order_screen);
+        setContentView(R.layout.activity_customer_order_screen);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -65,10 +64,10 @@ public class OrderScreen extends AppCompatActivity {
 
         // Initialise the database managers.
         restaurantDatabase =
-                new RestaurantDataBaseManager(this);
+                new RestaurantDatabaseManager(this);
 
         foodDatabase =
-                new FoodDishDatabaseV2(this);
+                new FoodDishDatabaseManager(this);
 
         // Load the restaurant and food records.
         loadRestaurants();
@@ -128,19 +127,19 @@ public class OrderScreen extends AppCompatActivity {
         int id = item.getItemId();
 
         if (id == R.id.CustomerHome) {
-            Intent nextIntent = new Intent(OrderScreen.this, MainCustomerScreen.class);
+            Intent nextIntent = new Intent(CustomerOrderScreen.this, CustomerMainScreen.class);
             nextIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(nextIntent);
             finish();
             return true;
         } else if (id == R.id.customerLogout) {
-            Intent nextIntent = new Intent(OrderScreen.this, LoginScreen.class);
+            Intent nextIntent = new Intent(CustomerOrderScreen.this, LoginScreen.class);
             nextIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(nextIntent);
             finish();
             return true;
         } else if (id == R.id.viewOrder) {
-            Intent nextIntent = new Intent(OrderScreen.this, PastOrdersActivity.class);
+            Intent nextIntent = new Intent(CustomerOrderScreen.this, CustomerPastOrderScreen.class);
             startActivity(nextIntent);
             return true;
         }

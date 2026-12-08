@@ -18,7 +18,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public class EditRestaurant extends Fragment {
+public class AdminEditRestaurant extends Fragment {
 
     private static final String ARG_PARAM1 = "param1";
     private static final String ARG_PARAM2 = "param2";
@@ -27,7 +27,7 @@ public class EditRestaurant extends Fragment {
     private String mParam2;
 
     // Declare Variables
-    private RestaurantDataBaseManager ResDatabase;
+    private RestaurantDatabaseManager ResDatabase;
     private TextView response;
     private EditText id, n, sf, loc, moc;
     private Button edit, delete, backButton;
@@ -39,12 +39,12 @@ public class EditRestaurant extends Fragment {
     private String existingImageUri;
     private ActivityResultLauncher<String[]> imagePicker;
 
-    public EditRestaurant() {
+    public AdminEditRestaurant() {
         // Required empty public constructor
     }
 
-    public static EditRestaurant newInstance(String param1, String param2) {
-        EditRestaurant fragment = new EditRestaurant();
+    public static AdminEditRestaurant newInstance(String param1, String param2) {
+        AdminEditRestaurant fragment = new AdminEditRestaurant();
         Bundle args = new Bundle();
         args.putString(ARG_PARAM1, param1);
         args.putString(ARG_PARAM2, param2);
@@ -95,7 +95,7 @@ public class EditRestaurant extends Fragment {
                              Bundle savedInstanceState) {
 
         View editView = inflater.inflate(
-                R.layout.fragment_edit_restaurant,
+                R.layout.fragment_admin_edit_restaurant,
                 container,
                 false
         );
@@ -131,7 +131,7 @@ public class EditRestaurant extends Fragment {
             imagePicker.launch(new String[]{"image/*"});
         });
 
-        ResDatabase = new RestaurantDataBaseManager(getContext());
+        ResDatabase = new RestaurantDatabaseManager(getContext());
 
         // Retrieve Bundle from SelectEditRestaurantV2 containing Restaurant ID
         Bundle bundle = this.getArguments();

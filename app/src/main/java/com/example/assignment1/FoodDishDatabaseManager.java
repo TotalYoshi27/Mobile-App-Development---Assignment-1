@@ -10,7 +10,7 @@ import android.util.Log;
 
 import java.util.ArrayList;
 
-public class FoodDishDatabaseV2 {
+public class FoodDishDatabaseManager {
     public static final String DB_NAME1 = "Assignment1Database";
     public static final String DB_TABLE1 = "FoodDish";
 
@@ -22,19 +22,19 @@ public class FoodDishDatabaseV2 {
             "main_ingredients TEXT, price DOUBLE, image_uri TEXT);";
 
     // Declare Variables
-    private FoodDishDatabaseV2.SQLHelper helper;
+    private FoodDishDatabaseManager.SQLHelper helper;
     private SQLiteDatabase db;
     private Context context;
 
-    public FoodDishDatabaseV2(Context c) {
+    public FoodDishDatabaseManager(Context c) {
         this.context = c;
-        helper = new FoodDishDatabaseV2.SQLHelper(c);
+        helper = new FoodDishDatabaseManager.SQLHelper(c);
         this.db = helper.getWritableDatabase();
     }
 
     // To Open FoodDish database
-    public FoodDishDatabaseV2 openReadable() throws android.database.SQLException {
-        helper = new FoodDishDatabaseV2.SQLHelper(context);
+    public FoodDishDatabaseManager openReadable() throws android.database.SQLException {
+        helper = new FoodDishDatabaseManager.SQLHelper(context);
         db = helper.getReadableDatabase();
         return this;
     }

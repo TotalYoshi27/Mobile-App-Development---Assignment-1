@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F7F7FA"
-    tools:context=".AddRestaurant">
+    tools:context=".AdminAddRestaurant">
 
     <ScrollView
         android:layout_width="match_parent"

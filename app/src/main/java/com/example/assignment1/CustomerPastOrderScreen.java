@@ -4,7 +4,6 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -21,21 +20,21 @@ import java.util.regex.Pattern;
 
 import com.bumptech.glide.Glide;
 
-public class PastOrdersActivity extends AppCompatActivity {
+public class CustomerPastOrderScreen extends AppCompatActivity {
 
-    private RestaurantDataBaseManager databaseManager;
+    private RestaurantDatabaseManager databaseManager;
     private LinearLayout ordersContainer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_past_orders);
+        setContentView(R.layout.activity_customer_past_order_screen);
 
         ordersContainer = findViewById(R.id.ordersContainer);
         Button backButton = findViewById(R.id.backToCustomerMenu);
         backButton.setOnClickListener(v -> finish());
 
-        databaseManager = new RestaurantDataBaseManager(this);
+        databaseManager = new RestaurantDatabaseManager(this);
         displayOrders();
     }
 

@@ -6,12 +6,11 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
-import android.hardware.camera2.CameraExtensionSession;
 import android.util.Log;
 
 import java.util.ArrayList;
 
-public class RestaurantDataBaseManager {
+public class RestaurantDatabaseManager {
     public static final String DB_NAME = "Assignment1Database";
     public static final String DB_TABLE = "Restaurant";
     public static final String DB_TABLE1 = "FoodDish";
@@ -32,14 +31,14 @@ public class RestaurantDataBaseManager {
     private SQLiteDatabase db;
     private Context context;
 
-    public RestaurantDataBaseManager(Context c) {
+    public RestaurantDatabaseManager(Context c) {
         this.context = c;
         helper = new SQLHelper(c);
         this.db = helper.getWritableDatabase();
     }
 
     // To Open restaurant database
-    public RestaurantDataBaseManager openReadable() throws android.database.SQLException {
+    public RestaurantDatabaseManager openReadable() throws android.database.SQLException {
         helper = new SQLHelper(context);
         db = helper.getReadableDatabase();
         return this;

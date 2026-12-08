@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="#F6F7FB"
     android:orientation="vertical"
-    tools:context=".RestaurantScreen">
+    tools:context=".AdminRestaurantScreen">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"

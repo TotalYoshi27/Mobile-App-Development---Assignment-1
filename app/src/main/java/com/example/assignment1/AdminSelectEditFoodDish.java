@@ -18,14 +18,14 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SelectEditFoodDish extends Fragment {
+public class AdminSelectEditFoodDish extends Fragment {
 
     private Spinner foodDishSpinner;
     private List<String> foodDishID;
-    private FoodDishDatabaseV2 mydManager;
+    private FoodDishDatabaseManager mydManager;
     private Button editFoodDishButton, backToViewFoodDishButton;
 
-    public SelectEditFoodDish() {
+    public AdminSelectEditFoodDish() {
         // Required empty public constructor
     }
 
@@ -35,7 +35,7 @@ public class SelectEditFoodDish extends Fragment {
 
         // Inflate the layout for this fragment
         View editView = inflater.inflate(
-                R.layout.fragment_select_edit_food_dish,
+                R.layout.fragment_admin_select_edit_food_dish,
                 container,
                 false
         );
@@ -48,7 +48,7 @@ public class SelectEditFoodDish extends Fragment {
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
 
-        mydManager = new FoodDishDatabaseV2(requireContext());
+        mydManager = new FoodDishDatabaseManager(requireContext());
         foodDishID = new ArrayList<>();
 
         // Retrieve all Food/Dish IDs from FoodDishDatabaseV2
@@ -113,7 +113,7 @@ public class SelectEditFoodDish extends Fragment {
                 Bundle bundle = new Bundle();
                 bundle.putString("FoodDishID", selectedFoodDishId);
 
-                EditFoodDish editFoodDish = new EditFoodDish();
+                AdminEditFoodDish editFoodDish = new AdminEditFoodDish();
                 editFoodDish.setArguments(bundle);
 
                 // Create an instance of FragmentManager
