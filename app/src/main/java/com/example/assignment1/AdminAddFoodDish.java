@@ -17,18 +17,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link AdminAddFoodDish#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class AdminAddFoodDish extends Fragment {
-
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    private String mParam1;
-    private String mParam2;
 
     // Declare variables
     private FoodDishDatabaseManager mydManager1;
@@ -44,36 +33,21 @@ public class AdminAddFoodDish extends Fragment {
     // To select an image from the device
     private ActivityResultLauncher<String[]> imagePicker;
 
-    public AdminAddFoodDish() {
-        // Required empty public constructor
-    }
-
-    public static AdminAddFoodDish newInstance(String param1, String param2) {
-        AdminAddFoodDish fragment = new AdminAddFoodDish();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
 
         // To open the device image picker
         imagePicker = registerForActivityResult(
                 new ActivityResultContracts.OpenDocument(),
                 uri -> {
+                    // continue only if the user actually picked an image (not cancelled)
                     if (uri != null) {
+                        // remember the chosen image so it can be saved with the record
                         selectedImageUri = uri;
 
                         try {
+                            // ask Android to keep read access to this image so it can still be shown later
                             requireContext().getContentResolver()
                                     .takePersistableUriPermission(
                                             uri,
@@ -83,6 +57,7 @@ public class AdminAddFoodDish extends Fragment {
                             e.printStackTrace();
                         }
 
+                        // show a preview of the chosen image
                         foodDishImage.setImageURI(selectedImageUri);
 
                         Toast.makeText(
@@ -95,49 +70,53 @@ public class AdminAddFoodDish extends Fragment {
         );
     }
 
+    // Builds the form and connects all of its buttons
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
+        // load the add-food/dish form layout
         View addViewFoodDish = inflater.inflate(
                 R.layout.fragment_admin_add_food_dish,
                 container,
                 false
         );
 
-        // Declare database and form variables
+        // declare database and form variables
         mydManager1 = new FoodDishDatabaseManager(getActivity());
 
-        // Link variables with UI controls
+        // link variables with UI controls
         response = addViewFoodDish.findViewById(R.id.response);
 
         id = addViewFoodDish.findViewById(R.id.food_dish_ID_txt);
-        // Automatically generate the next available Food/Dish ID.
+        // automatically generate the next available Food/Dish ID
         id.setText(mydManager1.getNextFoodDishID());
-        // Prevent the administrator from manually changing the ID.
+        // prevent the administrator from manually changing the ID
         id.setFocusable(false);
         id.setFocusableInTouchMode(false);
         id.setCursorVisible(false);
         id.setClickable(false);
 
+        // link the dish name, restaurant, ingredients and price fields
         name = addViewFoodDish.findViewById(R.id.food_dish_name_txt);
         resName = addViewFoodDish.findViewById(R.id.restaurant_txt);
         ingred = addViewFoodDish.findViewById(R.id.ingredients_txt);
         price = addViewFoodDish.findViewById(R.id.price_txt);
 
+        // link the Add and Select Image buttons and the image preview
         addButton = addViewFoodDish.findViewById(R.id.add_dish_button);
         selectImageButton = addViewFoodDish.findViewById(R.id.select_food_dish_image_button);
         foodDishImage = addViewFoodDish.findViewById(R.id.food_dish_image);
 
-        // Hide the response message area
+        // hide the response message area
         response.setVisibility(View.GONE);
 
-        // To select a food/dish image
+        // to select a food/dish image
         selectImageButton.setOnClickListener(v -> {
             imagePicker.launch(new String[]{"image/*"});
         });
 
-        addButton.setOnClickListener(v -> {
+        addButton.setOnClickListener(v -> { // validate the form, then save the food/dish
 
             // Check that the required fields have been entered
             if (id.getText().toString().trim().isEmpty()
@@ -152,14 +131,16 @@ public class AdminAddFoodDish extends Fragment {
                         Toast.LENGTH_SHORT
                 ).show();
 
-                return;
+                return; // returns toast statement - empty fields
             }
 
             try {
+                // convert the typed price into a number
                 double dishPrice = Double.parseDouble(
                         price.getText().toString().trim()
                 );
 
+                // reject negative prices
                 if (dishPrice < 0) {
                     Toast.makeText(
                             getContext(),
@@ -167,7 +148,7 @@ public class AdminAddFoodDish extends Fragment {
                             Toast.LENGTH_SHORT
                     ).show();
 
-                    return;
+                    return; // returns toast statement - negative charge
                 }
 
                 // Insert input taken from the form into the database
@@ -177,11 +158,14 @@ public class AdminAddFoodDish extends Fragment {
                         resName.getText().toString().trim(),
                         ingred.getText().toString().trim(),
                         dishPrice,
+
+                        // Convert the selected image URI to a String if an image was chosen, otherwise set to null
                         selectedImageUri != null
                                 ? selectedImageUri.toString()
                                 : null
                 );
 
+                // Insert succeeded: confirm to the user and reset the form
                 if (recInserted) {
 
                     Toast.makeText(
@@ -190,14 +174,14 @@ public class AdminAddFoodDish extends Fragment {
                             Toast.LENGTH_SHORT
                     ).show();
 
-                    // Clear the form and generate the next available ID.
+                    // clear the form and generate the next available ID
                     id.setText(mydManager1.getNextFoodDishID());
                     name.setText("");
                     resName.setText("");
                     ingred.setText("");
                     price.setText("");
 
-                    // Clear the selected image
+                    // clear the selected image
                     selectedImageUri = null;
                     foodDishImage.setImageResource(
                             android.R.drawable.ic_menu_gallery
@@ -205,6 +189,7 @@ public class AdminAddFoodDish extends Fragment {
 
                 } else {
 
+                    // Insert failed (for example a duplicate ID): tell the user
                     Toast.makeText(
                             getContext(),
                             "Food/Dish could not be added",
@@ -214,6 +199,7 @@ public class AdminAddFoodDish extends Fragment {
 
             } catch (NumberFormatException e) {
 
+                // The price was not a valid number: tell the user
                 Toast.makeText(
                         getContext(),
                         "Please enter a valid price",
@@ -222,14 +208,14 @@ public class AdminAddFoodDish extends Fragment {
             }
         });
 
-        // Link the Back button to the UI
+        // link the Back button to the UI
         backButton = addViewFoodDish.findViewById(R.id.back_to_food_dish_button);
 
-        // Return to the Restaurant Screen when the Back button is clicked
+        // return to the Restaurant Screen when the Back button is clicked
         backButton.setOnClickListener(v ->
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
-
+        // return the finished form back to Android to display
         return addViewFoodDish;
     }
 }

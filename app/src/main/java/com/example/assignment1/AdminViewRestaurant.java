@@ -14,57 +14,19 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link AdminViewRestaurant#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class AdminViewRestaurant extends Fragment {
-
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
     // Declare Variables
     private RestaurantDatabaseManager mydManger;
     private TextView displayMessage;
     RecyclerView RestaurantRecord;
-    private Button showRecords, clearRecords;
+    private Button clearRecords;
 
+    // The restaurant records, as 'id|name|style|location|minimum' strings, shown in the list.
     ArrayList<String> tableContent;
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public AdminViewRestaurant() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment ViewRestaurant.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static AdminViewRestaurant newInstance(String param1, String param2) {
-        AdminViewRestaurant fragment = new AdminViewRestaurant();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
     }
     // To view Restaurant Table
     @Override
@@ -73,35 +35,43 @@ public class AdminViewRestaurant extends Fragment {
         // Inflate the layout for this fragment
         View manageView = inflater.inflate(R.layout.fragment_admin_view_restaurant, container, false);
         mydManger = new RestaurantDatabaseManager(getActivity());
-        mydManger.openReadable();
+        mydManger.openReadable(); // reopen the database for reading
 
-        //link variable names declared on top with the UI controls
+        // link variable names declared on top with the UI controls
         displayMessage = manageView.findViewById(R.id.dis_response);
         RestaurantRecord = manageView.findViewById(R.id.prodRec);
         clearRecords = manageView.findViewById(R.id.clearRec);
 
         displayMessage.setText("The rows in the Restaurant table are:");
 
-        // Retrieve and display the current records immediately when the screen opens.
+        // retrieve and display the current records immediately when the screen opens
         tableContent = mydManger.retrieveRowsRestaurant();
+
+        // the adapter turns each record string into one row of the list
         CustomAdapter recordAdapter = new CustomAdapter(tableContent);
+
+        // arrange the rows in a simple vertical list
         RestaurantRecord.setLayoutManager(new LinearLayoutManager(getActivity()));
         RestaurantRecord.setAdapter(recordAdapter);
+        // draw a divider line between rows
         RestaurantRecord.addItemDecoration(new DividerItemDecoration(getActivity(), DividerItemDecoration.VERTICAL));
 
-        // TO clear records of Restaurant
+        // to clear records of Restaurant
         clearRecords.setOnClickListener(v -> {
+            // delete every restaurant row from the database.
             mydManger.clearRecordsRestaurant();
             displayMessage.setText("All Records are removed");
             tableContent.clear();
+            // tell the list to redraw so it appears empty.
             if (RestaurantRecord.getAdapter() != null) {
                 RestaurantRecord.getAdapter().notifyDataSetChanged();
             }
         });
-
+        // hand the finished view back to Android to display
         return manageView;
     }
 
+    // Runs when the fragment's view is destroyed: close the database connection
     @Override
     public void onDestroyView() {
         if (mydManger != null) {
@@ -109,5 +79,4 @@ public class AdminViewRestaurant extends Fragment {
         }
         super.onDestroyView();
     }
-
 }

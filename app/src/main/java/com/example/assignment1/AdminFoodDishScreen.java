@@ -18,20 +18,22 @@ public class AdminFoodDishScreen extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_food_dish_screen);
 
+        // use toolbar to show menu
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        // Display the application name only once.
+        // display the application name only once
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayShowTitleEnabled(false);
         }
 
-        // Display the Food/Dish records immediately when this screen opens.
+        // display the Food/Dish records immediately when this screen opens
         if (savedInstanceState == null) {
             loadFragment(new AdminViewFoodDish());
         }
     }
 
+    // Builds the toolbar menu from menu/fooddish.xml
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         MenuInflater inflater = getMenuInflater();
@@ -39,23 +41,23 @@ public class AdminFoodDishScreen extends AppCompatActivity {
         return true;
     }
 
-    // To link menu items to Food/Dish pages.
+    // To link menu items to Food/Dish pages
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
+        int id = item.getItemId(); // find which item is tapped by user
 
         if (id == R.id.addFoodDishRecord) {
-            // Load Add Food/Dish fragment.
+            // load Add Food/Dish fragment
             loadFragment(new AdminAddFoodDish());
             return true;
 
         } else if (id == R.id.editFoodDishRecord) {
-            // Load Edit Food/Dish fragment.
+            // load Edit Food/Dish fragment
             loadFragment(new AdminSelectEditFoodDish());
             return true;
 
         } else if (id == R.id.adminHome) {
-            // Return to the main admin screen.
+            // return to the main admin screen
             Intent nextIntent = new Intent(
                     AdminFoodDishScreen.this,
                     AdminMainScreen.class
@@ -65,18 +67,24 @@ public class AdminFoodDishScreen extends AppCompatActivity {
             finish();
             return true;
         }
-
+        // let Android handle any menu item not handled above
         return super.onOptionsItemSelected(item);
     }
 
     // To transition to the next fragment.
     public void loadFragment(Fragment fragment) {
+
+        // get the manager that controls the fragments inside this screen.
         androidx.fragment.app.FragmentManager fm =
                 getSupportFragmentManager();
         FragmentTransaction fragmentTransaction =
                 fm.beginTransaction();
+
+        // swap whatever is in the frame with the new fragment.
         fragmentTransaction.replace(R.id.frameLayout, fragment);
+        // remember this step so the Back button returns to the previous fragment.
         fragmentTransaction.addToBackStack(null);
+        // apply the change of fragments
         fragmentTransaction.commit();
     }
 }

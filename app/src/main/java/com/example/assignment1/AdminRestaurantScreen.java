@@ -18,20 +18,22 @@ public class AdminRestaurantScreen extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_restaurant_screen);
 
+        // use toolbar to show menu
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        // Display the application name only once.
+        // display the application name only once.
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayShowTitleEnabled(false);
         }
 
-        // Display the Restaurant records immediately when this screen opens.
+        // display the Restaurant records immediately when this screen opens.
         if (savedInstanceState == null) {
             loadFragment(new AdminViewRestaurant());
         }
     }
 
+    // Builds the toolbar menu from menu/restaurant.xml
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         MenuInflater inflater = getMenuInflater();
@@ -42,20 +44,20 @@ public class AdminRestaurantScreen extends AppCompatActivity {
     // To link menu items to restaurant pages
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
+        int id = item.getItemId(); // find which item is tapped by user
 
         if (id == R.id.addResRecord) {
-            // Load Add Restaurant fragment.
+            // load Add Restaurant fragment
             loadFragment(new AdminAddRestaurant());
             return true;
 
         } else if (id == R.id.editResRecords) {
-            // Load Edit Restaurant fragment.
+            // load Edit Restaurant fragment
             loadFragment(new AdminSelectEditRestaurant());
             return true;
 
         } else if (id == R.id.adminHome) {
-            // Return to the main admin screen.
+            // return to the main admin screen
             Intent nextIntent = new Intent(
                     AdminRestaurantScreen.this,
                     AdminMainScreen.class
@@ -65,19 +67,24 @@ public class AdminRestaurantScreen extends AppCompatActivity {
             finish();
             return true;
         }
-
+        // let Android handle any menu item not handled above
         return super.onOptionsItemSelected(item);
     }
 
     // To transition to the next fragment.
     public void loadFragment(Fragment fragment) {
 
+        // get the manager that controls the fragments inside this screen.
         androidx.fragment.app.FragmentManager fm =
                 getSupportFragmentManager();
         FragmentTransaction fragmentTransaction =
                 fm.beginTransaction();
+
+        // swap whatever is in the frame with the new fragment.
         fragmentTransaction.replace(R.id.frameLayout, fragment);
+        // remember this step so the Back button returns to the previous fragment.
         fragmentTransaction.addToBackStack(null);
+        // apply the change of fragments
         fragmentTransaction.commit();
     }
 }

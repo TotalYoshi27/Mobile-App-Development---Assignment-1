@@ -18,9 +18,6 @@ import android.widget.Toast;
 
 public class AdminAddRestaurant extends Fragment {
 
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
     // Declare variables
     private RestaurantDatabaseManager mydManager;
     private TextView response;
@@ -33,39 +30,21 @@ public class AdminAddRestaurant extends Fragment {
     private Uri selectedImageUri;
     private ActivityResultLauncher<String[]> imagePicker;
 
-    private String mParam1;
-    private String mParam2;
-
-    public AdminAddRestaurant() {
-        // Required empty public constructor
-    }
-
-    public static AdminAddRestaurant newInstance(String param1, String param2) {
-        AdminAddRestaurant fragment = new AdminAddRestaurant();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-
-        // Open the device file picker to select a restaurant logo
+        // open the device file picker to select a restaurant logo
         imagePicker = registerForActivityResult(
                 new ActivityResultContracts.OpenDocument(),
                 uri -> {
+                    // continue only if the user actually picked an image (not cancelled)
                     if (uri != null) {
+                        // remember the chosen image so it can be saved with the record
                         selectedImageUri = uri;
 
                         try {
+                            // ask Android to keep read access to this image so it can still be shown later
                             requireContext().getContentResolver()
                                     .takePersistableUriPermission(
                                             uri,
@@ -75,6 +54,7 @@ public class AdminAddRestaurant extends Fragment {
                             // The image can still be displayed during this session
                         }
 
+                        // show a preview of the chosen image
                         restaurantImage.setImageURI(selectedImageUri);
 
                         Toast.makeText(
@@ -87,49 +67,53 @@ public class AdminAddRestaurant extends Fragment {
         );
     }
 
+    // Builds the form and connects all of its buttons
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
+        // load the add-restaurant form layout
         View addView = inflater.inflate(
                 R.layout.fragment_admin_add_restaurant,
                 container,
                 false
         );
 
-        // Declare database and form variables
+        // declare database and form variables
         mydManager = new RestaurantDatabaseManager(getActivity());
 
-        // Link variables with UI controls
+        // link variables with UI controls
         response = addView.findViewById(R.id.response);
         response.setVisibility(View.GONE);
 
         id = addView.findViewById(R.id.restaurant_ID_txt);
-        // Automatically generate the next available Restaurant ID.
+        // automatically generate the next available Restaurant ID
         id.setText(mydManager.getNextRestaurantID());
-        // Prevent the administrator from manually changing the ID.
+        // prevent the administrator from manually changing the ID
         id.setFocusable(false);
         id.setFocusableInTouchMode(false);
         id.setCursorVisible(false);
         id.setClickable(false);
 
+        // link the name, food style, location and minimum order charge fields
         n = addView.findViewById(R.id.restaurant_name_txt);
         sf = addView.findViewById(R.id.food_style_txt);
         loc = addView.findViewById(R.id.location_txt);
         moc = addView.findViewById(R.id.min_order_charge_txt);
 
-        // Link restaurant image controls
+        // link restaurant image controls
         restaurantImage = addView.findViewById(R.id.restaurant_image);
         selectRestaurantImageButton =
                 addView.findViewById(R.id.select_restaurant_image_button);
 
+        // open the image picker when the select-image button is tapped
         selectRestaurantImageButton.setOnClickListener(v -> {
             imagePicker.launch(new String[]{"image/*"});
         });
 
+        // link the Add button
         addButton = addView.findViewById(R.id.add_button);
-
-        addButton.setOnClickListener(v -> {
+        addButton.setOnClickListener(v -> { // validate the form, then save the restaurant
 
             // Check that all required fields have been entered
             if (id.getText().toString().trim().isEmpty()
@@ -144,17 +128,19 @@ public class AdminAddRestaurant extends Fragment {
                         Toast.LENGTH_SHORT
                 ).show();
 
-                return;
+                return; // returns toast statement - empty fields
             }
 
-            // Check that the minimum order charge is a valid number
+            // check that the minimum order charge is a valid number
             double minOrderCharge;
 
             try {
+                // convert the typed text into a number
                 minOrderCharge = Double.parseDouble(
                         moc.getText().toString().trim()
                 );
 
+                // reject negative charges
                 if (minOrderCharge < 0) {
                     Toast.makeText(
                             getContext(),
@@ -162,10 +148,11 @@ public class AdminAddRestaurant extends Fragment {
                             Toast.LENGTH_SHORT
                     ).show();
 
-                    return;
+                    return; // returns toast statement - negative charge
                 }
 
             } catch (NumberFormatException e) {
+                // the text was not a valid number: tell the user and stop
 
                 Toast.makeText(
                         getContext(),
@@ -173,7 +160,7 @@ public class AdminAddRestaurant extends Fragment {
                         Toast.LENGTH_SHORT
                 ).show();
 
-                return;
+                return; // returns toast statement - invalid number
             }
 
             // Insert input taken from the form into the database
@@ -183,11 +170,14 @@ public class AdminAddRestaurant extends Fragment {
                     sf.getText().toString().trim(),
                     loc.getText().toString().trim(),
                     minOrderCharge,
+
+                    // Convert the selected image URI to a String if an image was chosen, otherwise set to null
                     selectedImageUri != null
                             ? selectedImageUri.toString()
                             : null
             );
 
+            // Insert succeeded: confirm to the user and reset the form
             if (recInserted) {
 
                 Toast.makeText(
@@ -196,21 +186,21 @@ public class AdminAddRestaurant extends Fragment {
                         Toast.LENGTH_SHORT
                 ).show();
 
-                // Clear the form and generate the next available ID.
+                // clear the form and generate the next available ID
                 id.setText(mydManager.getNextRestaurantID());
                 n.setText("");
                 sf.setText("");
                 loc.setText("");
                 moc.setText("");
 
-                // Clear the selected image
+                // clear the selected image
                 selectedImageUri = null;
                 restaurantImage.setImageResource(
                         android.R.drawable.ic_menu_gallery
                 );
 
             } else {
-
+                // Insert failed (for example a duplicate ID): tell the user
                 Toast.makeText(
                         getContext(),
                         "Restaurant could not be added",
@@ -219,14 +209,14 @@ public class AdminAddRestaurant extends Fragment {
             }
         });
 
-        // Link the Back button to the UI
+        // link the Back button to the UI
         backButton = addView.findViewById(R.id.back_to_restaurant_button);
 
-        // Return to the Restaurant Screen when the Back button is clicked
+        // return to the Restaurant Screen when the Back button is clicked
         backButton.setOnClickListener(v ->
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
-
+        // return the finished form back to Android to display
         return addView;
     }
 }
