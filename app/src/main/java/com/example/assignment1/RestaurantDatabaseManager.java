@@ -11,10 +11,10 @@ import android.util.Log;
 import java.util.ArrayList;
 
 public class RestaurantDatabaseManager {
+    // Database name and table names
     public static final String DB_NAME = "Assignment1Database";
     public static final String DB_TABLE = "Restaurant";
     public static final String DB_TABLE1 = "FoodDish";
-
 
     // Layout of Restaurant Table
     public static final int DB_VERSION = 3;
@@ -27,9 +27,9 @@ public class RestaurantDatabaseManager {
             "main_ingredients TEXT, " + "price DOUBLE, image_uri TEXT);";
 
     // Declare Variables
-    private SQLHelper helper;
-    private SQLiteDatabase db;
-    private Context context;
+    private SQLHelper helper; // helper creates/upgrades the database
+    private SQLiteDatabase db; // db is the open connection
+    private Context context; // context opens the database
 
     public RestaurantDatabaseManager(Context c) {
         this.context = c;
@@ -37,28 +37,29 @@ public class RestaurantDatabaseManager {
         this.db = helper.getWritableDatabase();
     }
 
-    // To Open restaurant database
+    // To open restaurant database
     public RestaurantDatabaseManager openReadable() throws android.database.SQLException {
         helper = new SQLHelper(context);
         db = helper.getReadableDatabase();
         return this;
     }
 
-    // To Close restaurant database
+    // To close restaurant database
     public void close() {
-
         helper.close();
     }
 
-    //To add rows the Restaurant table
+    // To add rows the Restaurant table
     public boolean addRow(String id, String n, String sf, String loc, Double moc) {
         return addRow(id, n, sf, loc, moc, null);
     }
 
     // To add rows the Restaurant table including a restaurant image
     public boolean addRow(String id, String n, String sf, String loc, Double moc, String imageUri) {
+        // lock the database object so only one thread writes at a time.
         synchronized(this.db) {
 
+            // bundle the column values into a ContentValues object for the insert.
             ContentValues newRestaurantInfo = new ContentValues();
             newRestaurantInfo.put("Restaurant_ID", id);
             newRestaurantInfo.put("Name", n);
@@ -68,8 +69,10 @@ public class RestaurantDatabaseManager {
             newRestaurantInfo.put("image_uri", imageUri);
 
             try {
+                // insert the row; this throws an exception if it fails (e.g duplicate ID).
                 db.insertOrThrow(DB_TABLE, null, newRestaurantInfo);
             } catch (Exception e) {
+                // log the error and tell the caller the insert failed.
                 Log.e("Error in inserting rows", e.toString());
                 e.printStackTrace();
                 return false;
@@ -84,59 +87,40 @@ public class RestaurantDatabaseManager {
 
         SQLiteDatabase readableDB = helper.getReadableDatabase();
 
-        int nextID = 1;
+        int nextID = 1; // start checking IDs from 1 upwards.
 
+        // keep looping until an unused ID is found.
         while (true) {
-
+            // look for an existing restaurant that already uses this ID.
             Cursor cursor = readableDB.rawQuery(
                     "SELECT Restaurant_ID FROM " + DB_TABLE +
                             " WHERE Restaurant_ID = ?",
                     new String[]{String.valueOf(nextID)}
             );
-
+            // true if a matching row was found.
             boolean idExists = cursor.moveToFirst();
 
             cursor.close();
 
+            // if id is free, use it
             if (!idExists) {
                 return String.valueOf(nextID);
             }
 
-            nextID++;
+            nextID++; // if id is taken, try next number
         }
     }
-
-
-    // To retrieve restaurant data from array - Original
-    /*
-    public ArrayList<String> retrieveRowsRestaurant() {
-        ArrayList<String> RestaurantInfoRows = new ArrayList<>();;
-        String[] columns = new String[] {"Restaurant_ID", "Name", "Style_Of_Food", "Location", "Minimum_Order_Charge"};
-        Cursor cursor = db.query(DB_TABLE, columns, null, null, null, null, null);
-        cursor.moveToFirst();
-
-        while (cursor.isAfterLast() == false) {
-            String record = "";
-            record = record + cursor.getInt(0) + ", " + cursor.getString(1) + ", " + cursor.getString(2) + ", " + cursor.getString(3) + ", "
-                    + cursor.getDouble(4) + "\n";
-            RestaurantInfoRows.add(record);
-            cursor.moveToNext();
-        }
-        if (cursor != null && !cursor.isClosed()) {
-            cursor.close();
-        }
-        return RestaurantInfoRows;
-    }
-    */
 
     // To retrieve restaurant data from array
     public ArrayList<String> retrieveRowsRestaurant() {
         ArrayList<String> RestaurantInfoRows = new ArrayList<>();
+        // the columns to read from the Restaurant table.
         String[] columns = new String[] {
                 "Restaurant_ID", "Name", "Style_Of_Food",
                 "Location", "Minimum_Order_Charge"
         };
 
+        // query (request for) every row, sorted by ID ascending as a number.
         Cursor cursor = db.query(
                 DB_TABLE,
                 columns,
@@ -148,6 +132,7 @@ public class RestaurantDatabaseManager {
         );
 
         try {
+            // turn each row into a 'id|name|style|location|minimumCharge' string.
             while (cursor.moveToNext()) {
                 String record = "";
                 record = cursor.getString(0) + "|"
@@ -159,58 +144,19 @@ public class RestaurantDatabaseManager {
                 RestaurantInfoRows.add(record);
             }
         } finally {
-            cursor.close();
+            cursor.close(); // close cursor to free resources
         }
-
+        // return a list of restaurant records, with each restaurant formatted as a single string.
         return RestaurantInfoRows;
     }
 
     // To clear records of Restaurant
-    public void clearRecordsRestaurant()
-    {
+    public void clearRecordsRestaurant() {
         db = helper.getWritableDatabase();
         db.delete(DB_TABLE, null, null);
     }
 
-    // To Update database to show restaurant rows - Original
-    /*
-    public void updateRowsRestaurant(String id, String n, String sf, String loc, Double moc){
-        ContentValues values = new ContentValues();
-
-        values.put("Name", n);
-        values.put("Style_Of_Food", sf);
-        values.put("Location", loc);
-        values.put("Minimum_Order_Charge", moc);
-
-        int rowsUpdated = db.update(DB_TABLE, values, "code = " + id, null);
-
-    }
-    */
-
     // To Update database to show restaurant rows
-    public int updateRowsRestaurant(String id, String n, String sf, String loc, Double moc) {
-        ContentValues values = new ContentValues();
-
-        values.put("Name", n);
-        values.put("Style_Of_Food", sf);
-        values.put("Location", loc);
-        values.put("Minimum_Order_Charge", moc);
-
-        int rowsUpdated = db.update(
-                DB_TABLE,
-                values,
-                "Restaurant_ID = ?",
-                new String[]{id}
-        );
-
-        if (rowsUpdated == 0) {
-            Log.e("RestaurantDatabase", "No restaurant found with ID: " + id);
-        }
-
-        return rowsUpdated;
-    }
-
-    // To Update database to show restaurant rows including a restaurant image
     public int updateRowsRestaurant(String id, String n, String sf, String loc, Double moc, String imageUri) {
         ContentValues values = new ContentValues();
 
@@ -221,28 +167,33 @@ public class RestaurantDatabaseManager {
         values.put("image_uri", imageUri);
 
         int rowsUpdated = db.update(
-                DB_TABLE,
-                values,
-                "Restaurant_ID = ?",
-                new String[]{id}
+                DB_TABLE, // name of table being updated
+                values, // name, style of food, location, min order charge, image
+                "Restaurant_ID = ?", // decided which rows get updated, ? is placeholder
+                new String[]{id} // supplies actual id to replace placeholder
         );
 
+        // log an error if no rows changed
         if (rowsUpdated == 0) {
             Log.e("RestaurantDatabase", "No restaurant found with ID: " + id);
         }
-
         return rowsUpdated;
     }
 
     // Save a confirmed customer order to the CustomerOrders table.
     public long saveCustomerOrder(String customerUsername, String orderDate,
                                   String orderDetails, double total) {
+        // open the database for writing
         SQLiteDatabase writableDB = helper.getWritableDatabase();
+
+        // store the order's details as column value
         ContentValues values = new ContentValues();
         values.put("customer_username", customerUsername);
         values.put("order_date", orderDate);
         values.put("order_details", orderDetails);
         values.put("total", total);
+
+        // insert the row and return its new row ID (-1 if it failed)
         return writableDB.insert("CustomerOrders", null, values);
     }
 
@@ -251,8 +202,9 @@ public class RestaurantDatabaseManager {
         ArrayList<String> orders = new ArrayList<>();
         SQLiteDatabase readableDB = helper.getReadableDatabase();
 
+        // query (request for) every row, sorted by ID as a number in decending order (newest orders first)
         Cursor cursor = readableDB.query(
-                "CustomerOrders",
+                "CustomerOrders", //
                 new String[]{"order_id", "order_date", "order_details", "total"},
                 "customer_username = ?",
                 new String[]{customerUsername},
@@ -261,46 +213,51 @@ public class RestaurantDatabaseManager {
                 "order_id DESC"
         );
 
-        try {
-            while (cursor.moveToNext()) {
+        try { // try reading all the matching orders one by one.
+            while (cursor.moveToNext()) { // move to next order until no orders left
+                // grab order, date, items, and total from the current row
                 String order = "Order #" + cursor.getInt(0)
                         + "\nDate: " + cursor.getString(1)
                         + "\nItems: " + cursor.getString(2)
                         + "\nTotal: $" + String.format(java.util.Locale.getDefault(), "%.2f", cursor.getDouble(3));
-                orders.add(order);
+                orders.add(order); // convert row into multi-line text block and add it to the orders list.
             }
         } finally {
             cursor.close();
         }
-
         return orders;
     }
-
 
     // Retrieve the dish image and its restaurant logo for displaying past orders.
     public Cursor getDishAndRestaurantImages(String dishName) {
         SQLiteDatabase readableDB = helper.getReadableDatabase();
+        // Join FoodDish to Restaurant (names matched ignoring case) to get the dish image, restaurant name and logo.
         String query = "SELECT FoodDish.image_uri AS dish_image_uri, " +
                 "FoodDish.restaurant AS restaurant_name, " +
                 "Restaurant.image_uri AS restaurant_image_uri " +
                 "FROM FoodDish LEFT JOIN Restaurant " +
                 "ON LOWER(Restaurant.Name) = LOWER(FoodDish.restaurant) " +
                 "WHERE LOWER(FoodDish.dish_name) = LOWER(?) LIMIT 1";
+        // Run the query for the given dish name and return the result cursor.
         return readableDB.rawQuery(query, new String[]{dishName});
     }
 
+    // Inner helper that creates the database and upgrades it when the version number changes.
     public class SQLHelper extends SQLiteOpenHelper {
+        // Constructor: passes the database name and version to Android's helper.
         public SQLHelper (Context c) {
             super(c, DB_NAME, null, DB_VERSION);
         }
 
+        // Called the first time the database is created: builds all three tables.
         @Override
         public void onCreate(SQLiteDatabase db) {
 
+            // create the Restaurant and FoodDish tables.
             db.execSQL(CREATE_TABLE);
             db.execSQL(CREATE_TABLE1);
 
-            // Create CustomerOrders table
+            // create CustomerOrders table
             db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
                     "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                     "customer_username TEXT NOT NULL, " +
@@ -310,15 +267,16 @@ public class RestaurantDatabaseManager {
 
         }
 
+        // When DB_VERSION increases, updates an older database without deleting its data.
         @Override
         public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-            // Add new columns without deleting existing records
+            // add new columns without deleting existing records
             if (oldVersion < 2) {
 
                 addColumnIfMissing(db, DB_TABLE, "image_uri", "TEXT");
                 addColumnIfMissing(db, DB_TABLE1, "image_uri", "TEXT");
 
-                // Create CustomerOrders table
+                // create CustomerOrders table
                 db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
                         "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                         "customer_username TEXT NOT NULL, " +
@@ -327,7 +285,7 @@ public class RestaurantDatabaseManager {
                         "total DOUBLE NOT NULL);");
             }
 
-            // Ensure customer order history exists for users upgrading an existing database.
+            // ensure customer order history exists for users upgrading an existing database.
             db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
                     "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                     "customer_username TEXT NOT NULL, " +
@@ -335,16 +293,17 @@ public class RestaurantDatabaseManager {
                     "order_details TEXT NOT NULL, " +
                     "total DOUBLE NOT NULL);");
 
-            onCreate(db);
+            onCreate(db); // run onCreate again to make sure every table exists
         }
 
         // To check whether a column already exists before adding it
         private void addColumnIfMissing(SQLiteDatabase db, String table, String column, String type) {
-
+            // ask SQLite for the list of columns in the table.
             Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null);
             boolean columnExists = false;
 
             try {
+                // look through the columns for one with the requested name.
                 while (cursor.moveToNext()) {
                     if (column.equalsIgnoreCase(cursor.getString(cursor.getColumnIndexOrThrow("name")))) {
                         columnExists = true;
@@ -364,10 +323,12 @@ public class RestaurantDatabaseManager {
     // To gather all records of restaurant Database
     public Cursor getAllResRecords() {
         SQLiteDatabase db = this.helper.getReadableDatabase();
+        // select every restaurant row, sorted by ID as a number.
         return db.rawQuery("SELECT * FROM " + DB_TABLE  +
                 " ORDER BY CAST(Restaurant_ID AS INTEGER) ASC", null);
     }
 
+    // Returns the single restaurant row that matches the given ID.
     public Cursor getResByID(String resID) {
         SQLiteDatabase db = this.helper.getReadableDatabase();
 
@@ -386,23 +347,11 @@ public class RestaurantDatabaseManager {
     public int deleteRes(String resID) {
         SQLiteDatabase db = this.helper.getWritableDatabase();
 
+        // Delete the row with this ID and return how many rows were removed.
         return db.delete(
                 DB_TABLE,
                 "Restaurant_ID = ?",
                 new String[]{resID}
         );
     }
-
-    /* Attempt at updating restaurant records based on restaurant ID
-    public int updateRes (String resID, ContentValues values) {
-        SQLiteDatabase db = this.helper.getWritableDatabase();
-        return db.update(DB_TABLE)
-    }
-     */
-    /* Attempt at deleting restaurant records based on restaurant ID
-    public int deleteRes(String resID) {
-        SQLiteDatabase db = this.helper.getWritableDatabase();
-        return db.delete()
-    }
-     */
 }

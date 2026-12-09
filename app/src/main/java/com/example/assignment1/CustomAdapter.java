@@ -14,26 +14,31 @@ import java.util.ArrayList;
 
 public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHolder>{
 
+    // The records to display; each string looks like 'id|name|type|location|price'.
     private ArrayList<String> data;
-
+    // Constructor - Store the list of records to display in the RecyclerView
     public CustomAdapter (ArrayList<String> data){ //constructor read in data
         this.data = data;
     }
 
+    // Called when the list needs a new row: creates it from rowlayout.xml.
     @NonNull
     @Override
     public MyViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        //infalte rowlayout and return a row in the list
+        // inflate rowlayout and return a row in the list - Creates the empty row layout
         View rowItem = LayoutInflater.from(parent.getContext()).inflate(R.layout.rowlayout, parent, false);
         return new MyViewHolder(rowItem);
     }
 
+    // Called to fill a row with the record at the given position.
     @Override
     public void onBindViewHolder(@NonNull MyViewHolder holder, int position) {
-        //assign data to row/holder at a particular position
+        // assign data to row/holder at a particular position
         String s = data.get(position);
+        // splits the record at each'|'
         String[] columns = s.split("\\|", -1);
 
+        // put each column value into the matching TextView in the row.
         holder.idText.setText(getColumn(columns, 0));
         holder.nameText.setText(getColumn(columns, 1));
         holder.typeText.setText(getColumn(columns, 2));
@@ -46,16 +51,18 @@ public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHold
         });
     }
 
+    // Safely returns a column by index, or empty text if the record is too short.
     private String getColumn(String[] columns, int index) {
         return index < columns.length ? columns[index] : "";
     }
 
+    // Count the number of rows
     @Override
     public int getItemCount() { //count the number of rows
         return data.size();
     }
 
-    //viewHolder class to display a row
+    // ViewHolder class to display a row
     public static class MyViewHolder extends RecyclerView.ViewHolder  {
         private TextView idText;
         private TextView nameText;
@@ -66,6 +73,7 @@ public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHold
         public MyViewHolder(View view) { //constructor
             super(view);
 
+            // find each TextView in the row layout and keep a reference to it.
             idText = view.findViewById(R.id.columnId);
             nameText = view.findViewById(R.id.columnName);
             typeText = view.findViewById(R.id.columnType);
