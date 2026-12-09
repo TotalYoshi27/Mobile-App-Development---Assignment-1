@@ -18,140 +18,47 @@ import java.util.List;
 import android.widget.Button;
 import android.widget.Toast;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link AdminSelectEditRestaurant#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class AdminSelectEditRestaurant extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
+    // Declare variables
     private Spinner restaurantSpinner;
     private List<String> restaurantID;
     private RestaurantDatabaseManager mydManager;
     private Button editRestaurantButton, backToViewResButton;;
 
-    public AdminSelectEditRestaurant() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment SelectEditRestaurantV2.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static AdminSelectEditRestaurant newInstance(String param1, String param2) {
-        AdminSelectEditRestaurant fragment = new AdminSelectEditRestaurant();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
+    // Builds the screen: fills the dropdown with restaurant IDs and sets up the Edit and Back buttons
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-    }
-
-    @Override
-    /*
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        View editView = inflater.inflate(R.layout.fragment_select_edit_restaurant_v2, container, false);
-
-        //link variable names declared on top with the UI controls
-        restaurantSpinner = editView.findViewById(R.id.restaurant_spinner);
-        mydManager = new RestaurantDataBaseManager(getContext());
-        restaurantID = new ArrayList<>();
-
-        // Retrieve all Restaurant IDs from RestaurantDataBaseManager
-        Cursor cursor = mydManager.getAllResRecords();
-        if (cursor != null) {
-            while (cursor.moveToNext()) {
-                String restaurantId = cursor.getString(0);
-                restaurantID.add(restaurantId);
-            }
-            cursor.close();
-        }
-
-        // Set up Spinner with existing Restaurant IDs
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_item, restaurantID);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        restaurantSpinner.setAdapter(adapter);
-
-        // Format the Spinner item selection listener
-        restaurantSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String selectedRestaurantId = restaurantID.get(position);
-                Bundle bundle = new Bundle();
-                bundle.putString("RestaurantID", selectedRestaurantId);
-                EditRestaurant editRestaurant = new EditRestaurant();
-                editRestaurant.setArguments(bundle);
-                //create an instance of FragmentManager
-                androidx.fragment.app.FragmentManager fm = getActivity().getSupportFragmentManager();
-                // create a FragmentTransaction to begin the transaction and replace the Fragment
-                // with new Fragment
-                FragmentTransaction fragmentTransaction = fm.beginTransaction();
-                fragmentTransaction.replace(R.id.frameLayout, editRestaurant);
-                fragmentTransaction.commit(); // save the changes
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-
-            }
-        });
-        return editView;
-    }
-    */
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
+        // inflate the layout for this fragment
         View editView = inflater.inflate(R.layout.fragment_admin_select_edit_restaurant, container, false);
 
-        //link variable names declared on top with the UI controls
+        // link variable names declared on top with the UI controls
         restaurantSpinner = editView.findViewById(R.id.restaurant_spinner);
         editRestaurantButton = editView.findViewById(R.id.editRestaurantButton);
         backToViewResButton = editView.findViewById(R.id.backToViewRestaurantButton);
 
-        // Return to the Restaurant records screen
+        // return to the Restaurant records screen
         backToViewResButton.setOnClickListener(v ->
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
 
+        // open the database and prepare an empty list for the IDs
         mydManager = new RestaurantDatabaseManager(getContext());
         restaurantID = new ArrayList<>();
 
-        // Retrieve all Restaurant IDs from RestaurantDataBaseManager
+        // retrieve all Restaurant IDs from RestaurantDatabaseManager
         Cursor cursor = mydManager.getAllResRecords();
         if (cursor != null) {
             while (cursor.moveToNext()) {
+                // read this row's restaurant_ID (column 0) and add it to the list.
                 String restaurantId = cursor.getString(0);
                 restaurantID.add(restaurantId);
             }
             cursor.close();
         }
 
-        // Set up Spinner with existing Restaurant IDs
+        // set up Spinner with existing Restaurant IDs
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
@@ -161,8 +68,9 @@ public class AdminSelectEditRestaurant extends Fragment {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         restaurantSpinner.setAdapter(adapter);
 
-        // Check if there are any restaurant records
+        // check if there are any restaurant records
         if (restaurantID.isEmpty()) {
+            // there is nothing to edit, so disable the Edit button
             editRestaurantButton.setEnabled(false);
             Toast.makeText(getContext(), "No restaurants available to edit", Toast.LENGTH_SHORT).show();
         }
@@ -177,26 +85,34 @@ public class AdminSelectEditRestaurant extends Fragment {
                     return;
                 }
 
+                // get the ID currently chosen in the dropdown
                 String selectedRestaurantId = restaurantSpinner.getSelectedItem().toString();
 
+                // package the chosen ID so the edit fragment can read it
                 Bundle bundle = new Bundle();
                 bundle.putString("RestaurantID", selectedRestaurantId);
 
+                // create the edit fragment and hand it the ID
                 AdminEditRestaurant editRestaurant = new AdminEditRestaurant();
                 editRestaurant.setArguments(bundle);
 
-                //create an instance of FragmentManager
+                // create an instance of FragmentManager
                 androidx.fragment.app.FragmentManager fm = getActivity().getSupportFragmentManager();
 
-                // create a FragmentTransaction to begin the transaction and replace the Fragment
-                // with new Fragment
+                /*
+                    create a FragmentTransaction to begin the transaction and replace the Fragment
+                    with new Fragment
+                */
                 FragmentTransaction fragmentTransaction = fm.beginTransaction();
                 fragmentTransaction.replace(R.id.frameLayout, editRestaurant);
+
+                // let the Back button return to this selection screen
                 fragmentTransaction.addToBackStack(null);
                 fragmentTransaction.commit(); // save the changes
             }
         });
 
+        // return the finished view back to Android to display
         return editView;
     }
 }

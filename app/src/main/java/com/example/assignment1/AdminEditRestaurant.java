@@ -20,55 +20,37 @@ import android.widget.Toast;
 
 public class AdminEditRestaurant extends Fragment {
 
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    private String mParam1;
-    private String mParam2;
-
     // Declare Variables
     private RestaurantDatabaseManager ResDatabase;
     private TextView response;
     private EditText id, n, sf, loc, moc;
     private Button edit, delete, backButton;
-
-    // Variables for restaurant image
     private ImageView restaurantImage;
     private Button selectRestaurantImageButton;
+
+    // To store the existing and selected Restaurant image
     private Uri selectedImageUri;
     private String existingImageUri;
+
+    // To select an image from the device from launcher
     private ActivityResultLauncher<String[]> imagePicker;
 
-    public AdminEditRestaurant() {
-        // Required empty public constructor
-    }
-
-    public static AdminEditRestaurant newInstance(String param1, String param2) {
-        AdminEditRestaurant fragment = new AdminEditRestaurant();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
+    // Runs when fragment is created
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
 
         // Open the device file picker to select a restaurant logo
         imagePicker = registerForActivityResult(
                 new ActivityResultContracts.OpenDocument(),
                 uri -> {
+                    // continue only if the user actually picked an image (not cancelled)
                     if (uri != null) {
+                        // remember the chosen image so it can be saved with the record
                         selectedImageUri = uri;
 
                         try {
+                            // ask Android to keep read access to this image so it can shown later
                             requireContext().getContentResolver()
                                     .takePersistableUriPermission(
                                             uri,
@@ -78,6 +60,7 @@ public class AdminEditRestaurant extends Fragment {
                             // The image can still be displayed during this session
                         }
 
+                        // show a preview of the chosen image
                         restaurantImage.setImageURI(selectedImageUri);
 
                         Toast.makeText(
@@ -90,50 +73,55 @@ public class AdminEditRestaurant extends Fragment {
         );
     }
 
+    // Builds the edit form, loads the selected restaurant and connects the buttons.
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
+        // load the edit-restaurant form layout
         View editView = inflater.inflate(
                 R.layout.fragment_admin_edit_restaurant,
                 container,
                 false
         );
 
-        // Link variables with UI controls
+        // link variables with UI controls
         backButton = editView.findViewById(R.id.back_to_select_button);
 
+        // the back button returns to the selection screen.
         backButton.setOnClickListener(v ->
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
 
         response = editView.findViewById(R.id.response);
 
-        // Hide the response message area
+        // hide the response message area
         response.setVisibility(View.GONE);
 
+        // link the ID, name, food style, location and minimum order fields
         id = editView.findViewById(R.id.restaurant_ID_txt);
         n = editView.findViewById(R.id.restaurant_name_txt);
         sf = editView.findViewById(R.id.food_style_txt);
         loc = editView.findViewById(R.id.location_txt);
         moc = editView.findViewById(R.id.min_order_charge_txt);
 
+        // link the Confirm Edit and Delete buttons
         edit = editView.findViewById(R.id.confirm_edit_button);
         delete = editView.findViewById(R.id.delete_edit_Button);
 
-        // Link the restaurant image controls
+        // link the restaurant image controls
         restaurantImage = editView.findViewById(R.id.restaurant_image);
+        selectRestaurantImageButton = editView.findViewById(R.id.select_restaurant_image_button);
 
-        selectRestaurantImageButton =
-                editView.findViewById(R.id.select_restaurant_image_button);
-
+        // open the image picker to choose a new logo
         selectRestaurantImageButton.setOnClickListener(v -> {
             imagePicker.launch(new String[]{"image/*"});
         });
 
+        // open restaurant database
         ResDatabase = new RestaurantDatabaseManager(getContext());
 
-        // Retrieve Bundle from SelectEditRestaurantV2 containing Restaurant ID
+        // Retrieve Bundle from AdminSelectEditRestaurant containing Restaurant ID
         Bundle bundle = this.getArguments();
 
         if (bundle != null) {
@@ -141,6 +129,7 @@ public class AdminEditRestaurant extends Fragment {
             String passedRestaurantID = bundle.getString("RestaurantID");
 
             if (passedRestaurantID != null) {
+                // Fill the form with this restaurant's saved details
                 LoadResInfo(passedRestaurantID);
             } else {
                 Toast.makeText(
@@ -158,12 +147,12 @@ public class AdminEditRestaurant extends Fragment {
             ).show();
         }
 
-        // Update restaurant record when the Edit button is clicked
+        // update restaurant record when the Edit button is clicked
         edit.setOnClickListener(v -> {
             updateResInfo();
         });
 
-        // Delete restaurant record when the Delete button is clicked
+        // delete restaurant record when the Delete button is clicked
         delete.setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
                     .setTitle("Delete Restaurant")
@@ -175,29 +164,36 @@ public class AdminEditRestaurant extends Fragment {
                     .show();
         });
 
-        return editView;
+        return editView; // Return the updated edit-restaurant screen view to be displayed
     }
 
-    // Attempt at loading Resources of Restaurant
+    // Loading Resources of Restaurant
     private void LoadResInfo(String restaurantID) {
 
+        // look up the restaurant row by its ID
         Cursor cursor = ResDatabase.getResByID(restaurantID);
 
         if (cursor != null && cursor.moveToFirst()) {
 
+            // copy each column of the row into the matching form field
             id.setText(cursor.getString(0));
             n.setText(cursor.getString(1));
             sf.setText(cursor.getString(2));
             loc.setText(cursor.getString(3));
             moc.setText(String.valueOf(cursor.getDouble(4)));
 
-            // Retrieve the existing restaurant image URI
+            /*
+                Retrieve the existing restaurant image URI
+                Find the image_uri column (-1 means it does not exist).
+             */
             int imageColumnIndex = cursor.getColumnIndex("image_uri");
 
             if (imageColumnIndex != -1) {
 
+                // remember the saved image so it is kept unless a new one is chosen
                 existingImageUri = cursor.getString(imageColumnIndex);
 
+                // show the saved image, or a placeholder icon if there is none.
                 if (existingImageUri != null && !existingImageUri.isEmpty()) {
                     restaurantImage.setImageURI(Uri.parse(existingImageUri));
                 } else {
@@ -206,7 +202,6 @@ public class AdminEditRestaurant extends Fragment {
                     );
                 }
             }
-
             cursor.close();
 
         } else {
@@ -226,15 +221,17 @@ public class AdminEditRestaurant extends Fragment {
         id.setEnabled(false);
     }
 
-    // Attempt at updating Restaurant Records
+    // Updating Restaurant Records
     private void updateResInfo() {
 
+        // Read the current values from the form
         String restaurantID = id.getText().toString().trim();
         String name = n.getText().toString().trim();
         String style = sf.getText().toString().trim();
         String location = loc.getText().toString().trim();
         String minOrderChargeText = moc.getText().toString().trim();
 
+        // Make sure no fields are empty
         if (name.isEmpty() || style.isEmpty()
                 || location.isEmpty() || minOrderChargeText.isEmpty()) {
 
@@ -244,13 +241,12 @@ public class AdminEditRestaurant extends Fragment {
                     Toast.LENGTH_SHORT
             ).show();
 
-            return;
+            return; // Input failed: empty fields
         }
 
         double minOrderCharge;
 
         try {
-
             minOrderCharge = Double.parseDouble(minOrderChargeText);
 
             if (minOrderCharge < 0) {
@@ -259,27 +255,26 @@ public class AdminEditRestaurant extends Fragment {
                         "Minimum order charge cannot be negative",
                         Toast.LENGTH_SHORT
                 ).show();
-
-                return;
+                return; // Input failed: charge cannot be negative
             }
-
         } catch (NumberFormatException e) {
-
             Toast.makeText(
                     getContext(),
                     "Please enter a valid minimum order charge",
                     Toast.LENGTH_SHORT
             ).show();
-
-            return;
+            return; // Input failed: needs valid charge
         }
 
-        // Use the newly selected image if one was chosen.
-        // Otherwise, keep the existing restaurant image.
+        /*
+            Use the newly selected image if one was chosen.
+            Otherwise, keep the existing restaurant image.
+        */
         String imageUri = selectedImageUri != null
                 ? selectedImageUri.toString()
                 : existingImageUri;
 
+        // Save the changes; the result is how many rows were updated
         int rowsUpdated = ResDatabase.updateRowsRestaurant(
                 restaurantID,
                 name,
@@ -289,19 +284,20 @@ public class AdminEditRestaurant extends Fragment {
                 imageUri
         );
 
+        // Success: confirm and remember the new image as the saved one
         if (rowsUpdated > 0) {
-
             Toast.makeText(
                     getContext(),
                     "Restaurant updated successfully!",
                     Toast.LENGTH_SHORT
             ).show();
 
+            // Update the existing image URI
             existingImageUri = imageUri;
             selectedImageUri = null;
 
         } else {
-
+            // No rows changed: tell the user the update failed.
             Toast.makeText(
                     getContext(),
                     "Restaurant could not be updated",
@@ -310,25 +306,28 @@ public class AdminEditRestaurant extends Fragment {
         }
     }
 
-    // Attempt at deleting Restaurant Records
+    // Deleting Restaurant Records
     private void deleteRes() {
 
+        // get the ID of the restaurant being edited
         String restaurantID = id.getText().toString();
 
+        // delete the matching row; the result is how many rows were removed
         int rowsDeleted = ResDatabase.deleteRes(restaurantID);
 
+        // Success: confirm and go back to the previous screen.
         if (rowsDeleted > 0) {
-
             Toast.makeText(
                     getContext(),
                     "Restaurant deleted successfully!",
                     Toast.LENGTH_SHORT
             ).show();
 
+            // Close this edit fragment and return to the previous selection screen
             requireActivity().getSupportFragmentManager().popBackStack();
 
         } else {
-
+            // Nothing was deleted: tell the user.
             Toast.makeText(
                     getContext(),
                     "Restaurant could not be deleted",

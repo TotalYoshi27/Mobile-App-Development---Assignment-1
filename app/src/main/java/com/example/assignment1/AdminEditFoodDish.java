@@ -20,6 +20,7 @@ import android.widget.Toast;
 
 public class AdminEditFoodDish extends Fragment {
 
+    // Declare Variables
     private FoodDishDatabaseManager FoodDishDatabase;
     private TextView response;
     private EditText id, dn, res, ingredients, price;
@@ -31,34 +32,35 @@ public class AdminEditFoodDish extends Fragment {
     private String existingImageUri;
     private Uri selectedImageUri;
 
-    // To select an image from the device
+    // To select an image from the device from launcher
     private ActivityResultLauncher<String[]> imagePicker;
 
-    public AdminEditFoodDish() {
-        // Required empty public constructor
-    }
-
+    // Runs when fragment is created
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // To open the device image picker
+        // To open the device image picker to select a food/dish image
         imagePicker = registerForActivityResult(
                 new ActivityResultContracts.OpenDocument(),
                 uri -> {
+                    // continue only if the user actually picked an image (not cancelled)
                     if (uri != null) {
                         selectedImageUri = uri;
-
+                        // remember the chosen image so it can be saved with the record
                         try {
+                            // ask Android to keep read access to this image so it can shown later
                             requireContext().getContentResolver()
                                     .takePersistableUriPermission(
                                             uri,
                                             android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
                                     );
                         } catch (Exception e) {
+                            // The image can still be displayed during this session
                             e.printStackTrace();
                         }
 
+                        // show a preview of the chosen image
                         foodDishImage.setImageURI(selectedImageUri);
 
                         Toast.makeText(
@@ -71,40 +73,44 @@ public class AdminEditFoodDish extends Fragment {
         );
     }
 
+    // Builds the edit form, loads the selected food/dish and connects the buttons.
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
+        // load the edit-food/dish form layout
         View editView = inflater.inflate(
                 R.layout.fragment_admin_edit_food_dish,
                 container,
                 false
         );
 
-        // Link variables with UI controls
+        // link variables with UI controls
         backButton = editView.findViewById(R.id.back_to_select_button);
 
+        // the Back button returns to the selection screen
         backButton.setOnClickListener(v ->
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
 
         response = editView.findViewById(R.id.response);
 
-        // Hide the response message area
+        // hide the response message area
         response.setVisibility(View.GONE);
 
+        // link the ID, name, restaurant, ingredients and price fields
         id = editView.findViewById(R.id.food_dish_ID_txt);
         dn = editView.findViewById(R.id.dish_name_txt);
         res = editView.findViewById(R.id.restaurant_txt);
         ingredients = editView.findViewById(R.id.main_ingredients_txt);
         price = editView.findViewById(R.id.price_txt);
 
+        // link the Confirm Edit and Delete buttons
         edit = editView.findViewById(R.id.confirm_edit_food_dish_button);
         delete = editView.findViewById(R.id.delete_food_dish_button);
 
-        selectImageButton =
-                editView.findViewById(R.id.select_food_dish_image_button);
-
+        // link the select-image button and the image preview
+        selectImageButton = editView.findViewById(R.id.select_food_dish_image_button);
         foodDishImage = editView.findViewById(R.id.food_dish_image);
 
         FoodDishDatabase = new FoodDishDatabaseManager(requireContext());
@@ -122,6 +128,7 @@ public class AdminEditFoodDish extends Fragment {
             String passedFoodDishID = bundle.getString("FoodDishID");
 
             if (passedFoodDishID != null) {
+                // fill the form with this food/dish's saved details.
                 LoadFoodDishInfo(passedFoodDishID);
             } else {
                 Toast.makeText(
@@ -139,12 +146,12 @@ public class AdminEditFoodDish extends Fragment {
             ).show();
         }
 
-        // Update Food/Dish record when the Edit button is clicked
+        // update Food/Dish record when the Edit button is clicked
         edit.setOnClickListener(v -> {
             updateFoodDishInfo();
         });
 
-        // Delete Food/Dish record when the Delete button is clicked
+        // delete Food/Dish record when the Delete button is clicked
         delete.setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
                     .setTitle("Delete Food/Dish")
@@ -156,16 +163,18 @@ public class AdminEditFoodDish extends Fragment {
                     .show();
         });
 
-        return editView;
+        return editView; // Return the updated edit-food/dish screen view to be displayed
     }
 
-    // To load Food/Dish information
+    // Loading Food/Dish information
     private void LoadFoodDishInfo(String foodDishID) {
 
+        // look up the food/dish row by its ID
         Cursor cursor = FoodDishDatabase.getFoodDishByID(foodDishID);
 
         if (cursor != null && cursor.moveToFirst()) {
 
+            // Copy each column of the row into the matching form field.
             id.setText(cursor.getString(
                     cursor.getColumnIndexOrThrow("food_dish_ID")
             ));
@@ -188,11 +197,12 @@ public class AdminEditFoodDish extends Fragment {
                     )
             ));
 
-            // Retrieve the existing Food/Dish image
+            // retrieve the existing Food/Dish image
             existingImageUri = cursor.getString(
                     cursor.getColumnIndexOrThrow("image_uri")
             );
 
+            // show the saved image, or a placeholder icon if there is none.
             if (existingImageUri != null && !existingImageUri.isEmpty()) {
                 foodDishImage.setImageURI(Uri.parse(existingImageUri));
             } else {
@@ -216,19 +226,21 @@ public class AdminEditFoodDish extends Fragment {
             }
         }
 
-        // Prevent the primary key from being changed
+        // prevent the primary key from being changed
         id.setEnabled(false);
     }
 
-    // To update Food/Dish records
+    // Updating Food/Dish records
     private void updateFoodDishInfo() {
 
+        // read the current values from the form
         String foodDishID = id.getText().toString().trim();
         String dishName = dn.getText().toString().trim();
         String restaurant = res.getText().toString().trim();
         String mainIngredients = ingredients.getText().toString().trim();
         String priceText = price.getText().toString().trim();
 
+        // make sure no field is empty
         if (foodDishID.isEmpty() || dishName.isEmpty()
                 || restaurant.isEmpty() || mainIngredients.isEmpty()
                 || priceText.isEmpty()) {
@@ -238,42 +250,40 @@ public class AdminEditFoodDish extends Fragment {
                     "Please fill in all fields",
                     Toast.LENGTH_SHORT
             ).show();
-
-            return;
+            return;  // Input failed: empty fields
         }
 
         double dishPrice;
 
         try {
-
             dishPrice = Double.parseDouble(priceText);
-
             if (dishPrice < 0) {
                 Toast.makeText(
                         getContext(),
                         "Price cannot be negative",
                         Toast.LENGTH_SHORT
                 ).show();
-
-                return;
+                return; // Input failed: charge cannot be negative
             }
 
         } catch (NumberFormatException e) {
-
             Toast.makeText(
                     getContext(),
                     "Please enter a valid price",
                     Toast.LENGTH_SHORT
             ).show();
-
-            return;
+            return; // Input failed: needs valid charge
         }
 
-        // Keep the existing image if a new image has not been selected
+        /*
+            Use the newly selected image if one was chosen.
+            Otherwise, keep the existing food/dish image.
+        */
         String imageUri = selectedImageUri != null
                 ? selectedImageUri.toString()
                 : existingImageUri;
 
+        // Save the changes; the result is how many rows were updated
         int rowsUpdated = FoodDishDatabase.updateFoodDishRows(
                 foodDishID,
                 dishName,
@@ -283,8 +293,8 @@ public class AdminEditFoodDish extends Fragment {
                 imageUri
         );
 
+        // Success: confirm and remember the new image as the saved one
         if (rowsUpdated > 0) {
-
             Toast.makeText(
                     getContext(),
                     "Food/Dish updated successfully!",
@@ -296,7 +306,7 @@ public class AdminEditFoodDish extends Fragment {
             selectedImageUri = null;
 
         } else {
-
+            // No rows changed: tell the user the update failed.
             Toast.makeText(
                     getContext(),
                     "Food/Dish could not be updated",
@@ -305,25 +315,28 @@ public class AdminEditFoodDish extends Fragment {
         }
     }
 
-    // To delete Food/Dish records
+    // Deleting Food/Dish records
     private void deleteFoodDish() {
 
+        // get the ID of the food/dish being edited
         String foodDishID = id.getText().toString().trim();
 
+        // delete the matching row; the result is how many rows were removed
         int rowsDeleted = FoodDishDatabase.deleteFoodDish(foodDishID);
 
+        // Success: confirm and go back to the previous screen
         if (rowsDeleted > 0) {
-
             Toast.makeText(
                     getContext(),
                     "Food/Dish deleted successfully!",
                     Toast.LENGTH_SHORT
             ).show();
 
+            // Close this edit fragment and return to the previous selection screen
             requireActivity().getSupportFragmentManager().popBackStack();
 
         } else {
-
+            // Nothing was deleted: tell the user.
             Toast.makeText(
                     getContext(),
                     "Food/Dish could not be deleted",
