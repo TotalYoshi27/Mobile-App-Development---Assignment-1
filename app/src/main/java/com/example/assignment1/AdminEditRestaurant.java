@@ -18,6 +18,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.bumptech.glide.Glide;
+
 public class AdminEditRestaurant extends Fragment {
 
     // Declare Variables
@@ -111,12 +113,18 @@ public class AdminEditRestaurant extends Fragment {
 
         // link the restaurant image controls
         restaurantImage = editView.findViewById(R.id.restaurant_image);
+        if (restaurantImage != null) {
+            restaurantImage.setImageURI(selectedImageUri);
+        }
+
         selectRestaurantImageButton = editView.findViewById(R.id.select_restaurant_image_button);
 
         // open the image picker to choose a new logo
-        selectRestaurantImageButton.setOnClickListener(v -> {
-            imagePicker.launch(new String[]{"image/*"});
-        });
+        selectRestaurantImageButton = editView.findViewById(R.id.select_restaurant_image_button);
+        if (selectRestaurantImageButton != null) {
+            selectRestaurantImageButton.setOnClickListener(v ->
+                    imagePicker.launch(new String[]{"image/*"}));
+        }
 
         // open restaurant database
         ResDatabase = new RestaurantDatabaseManager(getContext());
@@ -167,6 +175,26 @@ public class AdminEditRestaurant extends Fragment {
         return editView; // Return the updated edit-restaurant screen view to be displayed
     }
 
+    // Choose a bundled fallback logo based on keywords in the restaurant name
+    private int getRestaurantFallbackImage(String restaurantName) {
+
+        if (restaurantName == null) {
+            return android.R.drawable.ic_menu_gallery;
+        }
+
+        String normalized = restaurantName.trim().toLowerCase(java.util.Locale.ROOT);
+
+        if (normalized.contains("krusty") || normalized.contains("krab")) {
+            return R.drawable.krusty_krab_logo;
+        } else if (normalized.contains("woolworth") || normalized.contains("woolies")) {
+            return R.drawable.woolies_logo;
+        } else if (normalized.contains("thai paragon")) {
+            return R.drawable.thai_paragon_logo;
+        }
+
+        return android.R.drawable.ic_menu_gallery;
+    }
+
     // Loading Resources of Restaurant
     private void LoadResInfo(String restaurantID) {
 
@@ -189,18 +217,19 @@ public class AdminEditRestaurant extends Fragment {
             int imageColumnIndex = cursor.getColumnIndex("image_uri");
 
             if (imageColumnIndex != -1) {
-
                 // remember the saved image so it is kept unless a new one is chosen
                 existingImageUri = cursor.getString(imageColumnIndex);
 
                 // show the saved image, or a placeholder icon if there is none.
-                if (existingImageUri != null && !existingImageUri.isEmpty()) {
-                    restaurantImage.setImageURI(Uri.parse(existingImageUri));
-                } else {
-                    restaurantImage.setImageResource(
-                            android.R.drawable.ic_menu_gallery
-                    );
-                }
+                int fallbackImage = getRestaurantFallbackImage(cursor.getString(1));
+
+                Glide.with(this)
+                        .load(existingImageUri)
+                        .placeholder(fallbackImage)
+                        .error(fallbackImage)
+                        .fallback(fallbackImage)
+                        .fitCenter()
+                        .into(restaurantImage);
             }
             cursor.close();
 

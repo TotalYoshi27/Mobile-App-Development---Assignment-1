@@ -18,6 +18,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.bumptech.glide.Glide;
+
 public class AdminEditFoodDish extends Fragment {
 
     // Declare Variables
@@ -166,6 +168,26 @@ public class AdminEditFoodDish extends Fragment {
         return editView; // Return the updated edit-food/dish screen view to be displayed
     }
 
+    // Choose a bundled fallback image based on keywords in the dish name
+    private int getFoodDishFallbackImage(String dishName) {
+
+        if (dishName == null) {
+            return android.R.drawable.ic_menu_gallery;
+        }
+
+        String normalized = dishName.toLowerCase(java.util.Locale.ROOT);
+
+        if (normalized.contains("krabby patty")) {
+            return R.drawable.krabby_patty;
+        } else if (normalized.contains("cucumber and tomato salad")) {
+            return R.drawable.cucumber_tomato_salad;
+        } else if (normalized.contains("chilli basil fried rice")) {
+            return R.drawable.chilli_basil_fried_rice;
+        }
+
+        return android.R.drawable.ic_menu_gallery;
+    }
+
     // Loading Food/Dish information
     private void LoadFoodDishInfo(String foodDishID) {
 
@@ -197,18 +219,26 @@ public class AdminEditFoodDish extends Fragment {
                     )
             ));
 
-            // retrieve the existing Food/Dish image
-            existingImageUri = cursor.getString(
-                    cursor.getColumnIndexOrThrow("image_uri")
-            );
+            /*
+                Retrieve the existing restaurant image URI
+                Find the image_uri column (-1 means it does not exist).
+             */
+            int imageColumnIndex = cursor.getColumnIndex("image_uri");
 
-            // show the saved image, or a placeholder icon if there is none.
-            if (existingImageUri != null && !existingImageUri.isEmpty()) {
-                foodDishImage.setImageURI(Uri.parse(existingImageUri));
-            } else {
-                foodDishImage.setImageResource(
-                        android.R.drawable.ic_menu_gallery
-                );
+            if (imageColumnIndex != -1) {
+                // remember the saved image so it is kept unless a new one is chosen
+                existingImageUri = cursor.getString(imageColumnIndex);
+
+                // show the saved image, or a placeholder icon if there is none.
+                int fallbackImage = getFoodDishFallbackImage(cursor.getString(1));
+
+                Glide.with(this)
+                        .load(existingImageUri)
+                        .placeholder(fallbackImage)
+                        .error(fallbackImage)
+                        .fallback(fallbackImage)
+                        .fitCenter()
+                        .into(foodDishImage);
             }
 
             cursor.close();

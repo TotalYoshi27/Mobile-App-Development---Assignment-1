@@ -29,6 +29,7 @@ public class AdminViewFoodDish extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
     }
+
     // To view FoodDish Table
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -59,14 +60,20 @@ public class AdminViewFoodDish extends Fragment {
 
         // to clear records of Food/Dish
         clearRecords.setOnClickListener(v -> {
-            // delete every food/dish row from the database.
-            mydManger.clearRecords();
-            displayMessage.setText("All Records are removed");
-            tableContent.clear();
-            // tell the list to redraw so it appears empty.
-            if (FoodDishRecord.getAdapter() != null) {
-                FoodDishRecord.getAdapter().notifyDataSetChanged();
-            }
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Delete All Food/Dishes")
+                    .setMessage("This will permanently delete ALL food/dish records. Are you sure?")
+                    .setPositiveButton("Yes", (dialog, which) -> {
+                        mydManger.clearRecords();
+                        displayMessage.setText("All Records are removed");
+                        tableContent.clear();// delete every food/dish row from the database.
+                        // tell the list to redraw so it appears empty.
+                        if (FoodDishRecord.getAdapter() != null) {
+                            FoodDishRecord.getAdapter().notifyDataSetChanged();
+                        }
+                    })
+                    .setNegativeButton("No", null)
+                    .show();
         });
         // hand the finished view back to Android to display
         return manageView;

@@ -58,14 +58,20 @@ public class AdminViewRestaurant extends Fragment {
 
         // to clear records of Restaurant
         clearRecords.setOnClickListener(v -> {
-            // delete every restaurant row from the database.
-            mydManger.clearRecordsRestaurant();
-            displayMessage.setText("All Records are removed");
-            tableContent.clear();
-            // tell the list to redraw so it appears empty.
-            if (RestaurantRecord.getAdapter() != null) {
-                RestaurantRecord.getAdapter().notifyDataSetChanged();
-            }
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Delete All Restaurants")
+                    .setMessage("This will permanently delete ALL restaurant records. Are you sure?")
+                    .setPositiveButton("Yes", (dialog, which) -> {
+                        mydManger.clearRecordsRestaurant();
+                        displayMessage.setText("All Records are removed");
+                        tableContent.clear();// delete every restaurant row from the database.
+                        // tell the list to redraw so it appears empty.
+                        if (RestaurantRecord.getAdapter() != null) {
+                            RestaurantRecord.getAdapter().notifyDataSetChanged();
+                        }
+                    })
+                    .setNegativeButton("No", null)
+                    .show();
         });
         // hand the finished view back to Android to display
         return manageView;

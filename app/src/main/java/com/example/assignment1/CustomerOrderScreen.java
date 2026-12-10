@@ -33,78 +33,85 @@ import com.bumptech.glide.Glide;
 
 public class CustomerOrderScreen extends AppCompatActivity {
 
-    private LinearLayout menuContainer;
-    private TextView cartSummary;
+    private LinearLayout menuContainer; // the container that holds the dish cards
+    private TextView cartSummary; // the container that holds text that shows the cart summary
 
+    // Database managers used to read restaurants and food/dishes and to save the order.
     private FoodDishDatabaseManager foodDatabase;
     private RestaurantDatabaseManager restaurantDatabase;
-
+    // Restaurants keyed by lowercase ID and name (LinkedHashMap keeps insertion order - First In First Out).
     private final Map<String, RestaurantInfo> restaurants =
             new LinkedHashMap<>();
 
+    // The customer's cart, keyed by dish ID.
     private final Map<String, CartItem> cart =
             new LinkedHashMap<>();
 
-    private double orderTotal = 0.0;
-    private int totalItems = 0;
+    private double orderTotal = 0.0; // price items
+    private int totalItems = 0; // total items
 
+    // Runs when the screen opens: sets up the toolbar, loads the data and builds the menu.
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_customer_order_screen);
 
+        // use the toolbar as the action bar so the menu appears.
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayShowTitleEnabled(false);
         }
 
+        // link the dish container and the cart summary text from the layout
         menuContainer = findViewById(R.id.menuContainer);
         cartSummary = findViewById(R.id.cartSummary);
 
-        // Initialise the database managers.
-        restaurantDatabase =
-                new RestaurantDatabaseManager(this);
+        // initialise the database managers.
+        restaurantDatabase = new RestaurantDatabaseManager(this);
+        foodDatabase = new FoodDishDatabaseManager(this);
 
-        foodDatabase =
-                new FoodDishDatabaseManager(this);
-
-        // Load the restaurant and food records.
+        // load the restaurant and food records.
         loadRestaurants();
         loadFoodDishes();
 
-        Button confirmButton =
-                findViewById(R.id.confirmOrderBtn);
-
+        // tapping Confirm Order shows the order review dialog.
+        Button confirmButton = findViewById(R.id.confirmOrderBtn);
         confirmButton.setOnClickListener(v -> reviewOrder());
+    }
+
+    // Builds the toolbar menu from menu/order.xml
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        MenuInflater inflater = getMenuInflater();
+        inflater.inflate(R.menu.order, menu);
+        return true;
     }
 
     // Load restaurant records from the Restaurant table.
     private void loadRestaurants() {
 
+        // Get every restaurant row
         Cursor cursor = restaurantDatabase.getAllResRecords();
 
         try {
+            // For each row, read its columns by name
             while (cursor.moveToNext()) {
 
-                String id = cursor.getString(
-                        cursor.getColumnIndexOrThrow("Restaurant_ID"));
+                String id = cursor.getString(cursor.getColumnIndexOrThrow("Restaurant_ID"));
 
-                String name = cursor.getString(
-                        cursor.getColumnIndexOrThrow("Name"));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow("Name"));
 
-                String style = cursor.getString(
-                        cursor.getColumnIndexOrThrow("Style_Of_Food"));
+                String style = cursor.getString(cursor.getColumnIndexOrThrow("Style_Of_Food"));
 
-                String location = cursor.getString(
-                        cursor.getColumnIndexOrThrow("Location"));
+                String location = cursor.getString(cursor.getColumnIndexOrThrow("Location"));
 
                 double minimumCharge = cursor.getDouble(
                         cursor.getColumnIndexOrThrow("Minimum_Order_Charge"));
 
-                String imageUri = cursor.getString(
-                        cursor.getColumnIndexOrThrow("image_uri"));
+                String imageUri = cursor.getString(cursor.getColumnIndexOrThrow("image_uri"));
 
+                // store the row in a RestaurantInfo object
                 RestaurantInfo restaurant = new RestaurantInfo(
                         id, name, style, location, minimumCharge, imageUri
                 );
@@ -112,7 +119,6 @@ public class CustomerOrderScreen extends AppCompatActivity {
                 // Allow matching by either Restaurant ID or Name.
                 restaurants.put(id.trim().toLowerCase(Locale.ROOT),
                         restaurant);
-
                 restaurants.put(name.trim().toLowerCase(Locale.ROOT),
                         restaurant);
             }
@@ -124,21 +130,21 @@ public class CustomerOrderScreen extends AppCompatActivity {
     // Handle customer menu navigation.
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
+        int id = item.getItemId(); // find out which menu item was tapped
 
-        if (id == R.id.CustomerHome) {
+        if (id == R.id.CustomerHome) { // Home: go back to the customer main screen
             Intent nextIntent = new Intent(CustomerOrderScreen.this, CustomerMainScreen.class);
             nextIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(nextIntent);
             finish();
             return true;
-        } else if (id == R.id.customerLogout) {
+        } else if (id == R.id.customerLogout) { // Logout: go to the login screen and clear all earlier screens
             Intent nextIntent = new Intent(CustomerOrderScreen.this, LoginScreen.class);
             nextIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(nextIntent);
             finish();
             return true;
-        } else if (id == R.id.viewOrder) {
+        } else if (id == R.id.viewOrder) { // View Orders: open the past orders screen
             Intent nextIntent = new Intent(CustomerOrderScreen.this, CustomerPastOrderScreen.class);
             startActivity(nextIntent);
             return true;
@@ -150,12 +156,15 @@ public class CustomerOrderScreen extends AppCompatActivity {
     // Return the fallback image for each restaurant.
     private int getRestaurantFallbackImage(String restaurantName) {
 
+        // if no name available, use default image icon
         if (restaurantName == null) {
             return android.R.drawable.ic_menu_gallery;
         }
 
+        // normalise image to lowercase to make keywords match universally
         String normalized = restaurantName.trim().toLowerCase(Locale.ROOT);
 
+        // Normalised image logos
         if (normalized.contains("krusty")
                 || normalized.contains("krab")) {
 
@@ -171,6 +180,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
             return R.drawable.thai_paragon_logo;
         }
 
+        // no normalised image, use default image icon
         return android.R.drawable.ic_menu_gallery;
     }
 
@@ -184,41 +194,30 @@ public class CustomerOrderScreen extends AppCompatActivity {
     // Load Food/Dish records from the FoodDish table.
     private void loadFoodDishes() {
 
+        // Get every food/dish row
         Cursor cursor = foodDatabase.getAllFoodDishRecords();
 
         try {
+            // for each food/dish read columns by name
             while (cursor.moveToNext()) {
+                String dishID = cursor.getString(cursor.getColumnIndexOrThrow("food_dish_ID"));
+                String dishName = cursor.getString(cursor.getColumnIndexOrThrow("dish_name"));
+                String restaurantReference = cursor.getString(cursor.getColumnIndexOrThrow("restaurant"));
+                String ingredients = cursor.getString(cursor.getColumnIndexOrThrow("main_ingredients"));
+                double price = cursor.getDouble(cursor.getColumnIndexOrThrow("price"));
+                String dishImageUri = cursor.getString(cursor.getColumnIndexOrThrow("image_uri"));
 
-                String dishID = cursor.getString(
-                        cursor.getColumnIndexOrThrow("food_dish_ID"));
-
-                String dishName = cursor.getString(
-                        cursor.getColumnIndexOrThrow("dish_name"));
-
-                String restaurantReference = cursor.getString(
-                        cursor.getColumnIndexOrThrow("restaurant"));
-
-                String ingredients = cursor.getString(
-                        cursor.getColumnIndexOrThrow("main_ingredients"));
-
-                double price = cursor.getDouble(
-                        cursor.getColumnIndexOrThrow("price"));
-
-                // Retrieve the food/dish image.
-                String dishImageUri = cursor.getString(
-                        cursor.getColumnIndexOrThrow("image_uri"));
-
-                // Find the corresponding restaurant.
+                // find the corresponding restaurant
                 RestaurantInfo restaurant = null;
 
                 if (restaurantReference != null) {
+                    // look up the restaurant using the name or ID stored on the dish
                     restaurant = restaurants.get(
                             restaurantReference.trim()
                                     .toLowerCase(Locale.ROOT)
                     );
                 }
-
-                // Display the dish and its restaurant information.
+                // display the dish and its restaurant information
                 addDishCard(
                         dishID,
                         dishName,
@@ -233,6 +232,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
             cursor.close();
         }
 
+        // if no dish cards were added, show a 'nothing available' message
         if (menuContainer.getChildCount() == 0) {
             TextView emptyMessage = new TextView(this);
             emptyMessage.setText(
@@ -255,7 +255,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
             RestaurantInfo restaurant,
             String dishImageUri) {
 
-        // Main card.
+        // Main card design
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(
@@ -273,6 +273,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
         card.setBackground(cardBackground);
         card.setElevation(dpToPx(2));
 
+        // Main card layout dimensions
         LinearLayout.LayoutParams cardParams =
                 new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
@@ -288,14 +289,13 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         card.setLayoutParams(cardParams);
 
-        // Horizontal row containing the dish image and information.
+        // Horizontal row containing the dish image and information
         LinearLayout mainLayout = new LinearLayout(this);
         mainLayout.setOrientation(LinearLayout.HORIZONTAL);
         mainLayout.setGravity(Gravity.CENTER_VERTICAL);
 
-        // Dish image.
+        // Dish image
         ImageView dishImage = new ImageView(this);
-
         LinearLayout.LayoutParams dishImageParams =
                 new LinearLayout.LayoutParams(
                         dpToPx(115),
@@ -313,13 +313,14 @@ public class CustomerOrderScreen extends AppCompatActivity {
                 dpToPx(4)
         );
 
+        // Light grey rounded background behind the dish image
         GradientDrawable imageBackground = new GradientDrawable();
         imageBackground.setColor(Color.rgb(247, 247, 247));
         imageBackground.setCornerRadius(dpToPx(10));
         dishImage.setBackground(imageBackground);
         dishImage.setClipToOutline(true);
 
-        // Load the food/dish image using Glide.
+        // Load the food/dish image using Glide
         Glide.with(this)
                 .load(dishImageUri)
                 .placeholder(android.R.drawable.ic_menu_gallery)
@@ -329,7 +330,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         mainLayout.addView(dishImage);
 
-        // Dish information container.
+        // Dish information container
         LinearLayout informationLayout = new LinearLayout(this);
         informationLayout.setOrientation(LinearLayout.VERTICAL);
 
@@ -342,7 +343,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         informationLayout.setLayoutParams(informationParams);
 
-        // Dish name.
+        // Dish name
         TextView nameText = new TextView(this);
         nameText.setText(dishName);
         nameText.setTextSize(17);
@@ -352,7 +353,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         informationLayout.addView(nameText);
 
-        // Main ingredients.
+        // Main ingredients
         TextView ingredientsText = new TextView(this);
         ingredientsText.setText("Main ingredients: " + ingredients);
         ingredientsText.setTextSize(12);
@@ -362,7 +363,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         informationLayout.addView(ingredientsText);
 
-        // Price.
+        // Price
         TextView priceText = new TextView(this);
         priceText.setText(
                 String.format(
@@ -379,7 +380,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         informationLayout.addView(priceText);
 
-        // Restaurant logo and name in the same row.
+        // Restaurant logo and name
         LinearLayout restaurantRow = new LinearLayout(this);
         restaurantRow.setOrientation(LinearLayout.HORIZONTAL);
         restaurantRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -428,6 +429,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         TextView restaurantNameText = new TextView(this);
 
+        // show the restaurant name, or 'Unknown restaurant' / the raw reference if it was not found
         restaurantNameText.setText(
                 restaurant != null
                         ? restaurant.name
@@ -445,11 +447,12 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         informationLayout.addView(restaurantRow);
 
-        // Additional restaurant information.
+        // Additional restaurant information
         if (restaurant != null) {
 
             TextView restaurantDetails = new TextView(this);
 
+            // Show the food style, location and minimum order amount
             restaurantDetails.setText(
                     restaurant.style + " • " +
                             restaurant.location + "\n" +
@@ -472,7 +475,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         card.addView(mainLayout);
 
-        // Divider between dish information and quantity controls.
+        // Divider between dish information and quantity controls
         View divider = new View(this);
 
         LinearLayout.LayoutParams dividerParams =
@@ -493,7 +496,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         card.addView(divider);
 
-        // Quantity controls.
+        // Quantity controls
         LinearLayout quantityLayout = new LinearLayout(this);
         quantityLayout.setOrientation(LinearLayout.HORIZONTAL);
         quantityLayout.setGravity(Gravity.CENTER_VERTICAL);
@@ -503,7 +506,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
         quantityText.setTextSize(13);
         quantityText.setTextColor(Color.rgb(75, 75, 75));
 
-        // Add button.
+        // Add quantity button
         Button addButton = new Button(this);
         addButton.setText("ADD");
         addButton.setTextSize(12);
@@ -530,7 +533,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
         addParams.setMargins(0, 0, dpToPx(6), 0);
         addButton.setLayoutParams(addParams);
 
-        // Remove button.
+        // Remove button
         Button removeButton = new Button(this);
         removeButton.setText("-");
         removeButton.setTextSize(16);
@@ -547,11 +550,13 @@ public class CustomerOrderScreen extends AppCompatActivity {
         removeParams.setMargins(0, 0, dpToPx(10), 0);
         removeButton.setLayoutParams(removeParams);
 
-        // Add dish to cart.
+        // Add dish to cart
         addButton.setOnClickListener(v -> {
 
+            // find this dish in the cart if it is already there
             CartItem item = cart.get(dishID);
 
+            // first time this dish is added: create a new cart entry
             if (item == null) {
 
                 item = new CartItem(
@@ -567,25 +572,27 @@ public class CustomerOrderScreen extends AppCompatActivity {
                 cart.put(dishID, item);
             }
 
-            item.quantity++;
+            item.quantity++; // increase quantity by 1
 
             quantityText.setText(
                     "Quantity: " + item.quantity
             );
-
+            // recalculate the cart total shown at the bottom
             updateCartSummary();
         });
 
-        // Remove dish from cart.
+        // Remove dish from cart
         removeButton.setOnClickListener(v -> {
 
+            // find this dish in the cart if it is already there
             CartItem item = cart.get(dishID);
 
+            // only reduce the quantity if the dish is in the cart
             if (item != null && item.quantity > 0) {
 
-                item.quantity--;
+                item.quantity--; // decrease quantity by 1
 
-                if (item.quantity == 0) {
+                if (item.quantity == 0) { // remove the dish from the cart completely at 0
                     cart.remove(dishID);
                 }
 
@@ -597,6 +604,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
             }
         });
 
+        // position add and '-' buttons, and quantity label next to each other
         quantityLayout.addView(addButton);
         quantityLayout.addView(removeButton);
 
@@ -613,23 +621,26 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         card.addView(quantityLayout);
 
-        // Add completed card to the menu.
+        // Add completed card to the menu
         menuContainer.addView(card);
     }
 
 
-    // Calculate the current cart total.
+    // Calculate the current cart total
     private void updateCartSummary() {
 
+        // reset the totals before recalculating
         orderTotal = 0.0;
         totalItems = 0;
 
+        // add up price x quantity and the item count for every cart entry
         for (CartItem item : cart.values()) {
 
             orderTotal += item.price * item.quantity;
             totalItems += item.quantity;
         }
 
+        // show the item count and total at the bottom of the screen
         cartSummary.setText(
                 String.format(
                         Locale.getDefault(),
@@ -640,36 +651,36 @@ public class CustomerOrderScreen extends AppCompatActivity {
         );
     }
 
-    // Display the selected items before confirmation.
+    // Display the selected items before confirmation
     private void reviewOrder() {
 
+        // warn the user and stop if the cart is empty
         if (cart.isEmpty()) {
-
             Toast.makeText(
                     this,
                     "Please add at least one dish to your order.",
                     Toast.LENGTH_SHORT
             ).show();
-
             return;
         }
 
-        // Create the order summary container.
+        // create the order summary container
         LinearLayout orderLayout = new LinearLayout(this);
         orderLayout.setOrientation(LinearLayout.VERTICAL);
         orderLayout.setPadding(20, 10, 20, 10);
 
-        // Allow scrolling when multiple dishes are selected.
+        // allow scrolling when multiple dishes are selected
         ScrollView scrollView = new ScrollView(this);
         scrollView.addView(orderLayout);
 
+        // build one block (image, name, restaurant, quantity, subtotal) for each cart item
         for (CartItem item : cart.values()) {
 
             LinearLayout dishLayout = new LinearLayout(this);
             dishLayout.setOrientation(LinearLayout.VERTICAL);
             dishLayout.setPadding(0, 12, 0, 16);
 
-            // Display ONLY the food/dish image.
+            // display only the food/dish image
             if (item.dishImageUri != null &&
                     !item.dishImageUri.isEmpty()) {
 
@@ -686,7 +697,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
                 dishImage.setLayoutParams(imageParams);
                 dishImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
-                // Load the dish image in the order review.
+                // load the dish image in the order review
                 Glide.with(this)
                         .load(item.dishImageUri)
                         .placeholder(android.R.drawable.ic_menu_gallery)
@@ -697,7 +708,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
                 dishLayout.addView(dishImage);
             }
 
-            // Dish name.
+            // Dish name
             TextView nameText = new TextView(this);
             nameText.setText(item.dishName);
             nameText.setTextSize(18);
@@ -705,7 +716,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
             dishLayout.addView(nameText);
 
-            // Restaurant name (text only).
+            // Restaurant name
             TextView restaurantText = new TextView(this);
             restaurantText.setText(
                     "Restaurant: " + item.restaurantName
@@ -714,7 +725,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
             dishLayout.addView(restaurantText);
 
-            // Quantity.
+            // Quantity
             TextView quantityText = new TextView(this);
             quantityText.setText(
                     "Quantity: " + item.quantity
@@ -723,7 +734,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
             dishLayout.addView(quantityText);
 
-            // Subtotal.
+            // Subtotal
             TextView subtotalText = new TextView(this);
             subtotalText.setText(
                     String.format(
@@ -737,7 +748,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
             dishLayout.addView(subtotalText);
 
-            // Add divider between dishes.
+            // Add divider to seperate dishes
             View divider = new View(this);
             divider.setBackgroundColor(Color.LTGRAY);
 
@@ -755,7 +766,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
             orderLayout.addView(dishLayout);
         }
 
-        // Display total.
+        // Display total
         TextView totalText = new TextView(this);
 
         totalText.setText(
@@ -772,12 +783,14 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         orderLayout.addView(totalText);
 
-        // Display the order summary.
+        // Display the order summary
         new AlertDialog.Builder(this)
                 .setTitle("Order Summary")
                 .setView(scrollView)
+                // Confirm: build the order text, save it to the database and reset the cart.
                 .setPositiveButton("Confirm", (dialog, which) -> {
 
+                    // build text like 'Dish x2, Other Dish x1' to store with the order
                     StringBuilder orderDetails = new StringBuilder();
 
                     for (CartItem item : cart.values()) {
@@ -790,11 +803,13 @@ public class CustomerOrderScreen extends AppCompatActivity {
                                 .append(item.quantity);
                     }
 
+                    // record the current date and time as text
                     String orderDate = new SimpleDateFormat(
                             "dd/MM/yyyy HH:mm",
                             Locale.getDefault()
                     ).format(new Date());
 
+                    // save the order for the 'customer' account; -1 means saving failed
                     long savedOrder = restaurantDatabase.saveCustomerOrder(
                             "customer",
                             orderDate,
@@ -802,6 +817,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
                             orderTotal
                     );
 
+                    // Saved: tell the user, empty the cart and refresh the screen
                     if (savedOrder != -1) {
                         Toast.makeText(
                                 this,
@@ -813,6 +829,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
                         updateCartSummary();
                         recreate();
                     } else {
+                        // Saving failed: show an error message
                         Toast.makeText(
                                 this,
                                 "There was a problem saving your order.",
@@ -826,7 +843,6 @@ public class CustomerOrderScreen extends AppCompatActivity {
     }
 
     // Restaurant information model.
-    // Restaurant information model.
     private static class RestaurantInfo {
 
         String id;
@@ -836,6 +852,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
         double minimumCharge;
         String imageUri;
 
+        // Constructor: stores all of the restaurant details
         RestaurantInfo(
                 String id,
                 String name,
@@ -853,17 +870,17 @@ public class CustomerOrderScreen extends AppCompatActivity {
         }
     }
 
-    // Selected dish information model.
+    // Selected dish information model
     private static class CartItem {
 
         String dishID;
         String dishName;
         String restaurantName;
         String dishImageUri;
-
         double price;
         int quantity;
 
+        // Constructor: stores the dish details; the quantity starts at 0
         CartItem(
                 String dishID,
                 String dishName,
@@ -880,26 +897,15 @@ public class CustomerOrderScreen extends AppCompatActivity {
         }
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.order, menu);
-
-        return true;
-    }
-
+    // Runs when the screen closes: release both database connections.
     @Override
     protected void onDestroy() {
-
         if (foodDatabase != null) {
             foodDatabase.close();
         }
-
         if (restaurantDatabase != null) {
             restaurantDatabase.close();
         }
-
         super.onDestroy();
     }
 }
