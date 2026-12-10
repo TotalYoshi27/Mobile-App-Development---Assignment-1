@@ -165,18 +165,13 @@ public class CustomerOrderScreen extends AppCompatActivity {
         String normalized = restaurantName.trim().toLowerCase(Locale.ROOT);
 
         // Normalised image logos
-        if (normalized.contains("krusty")
-                || normalized.contains("krab")) {
-
+        if (normalized.contains("krusty krab")) {
             return R.drawable.krusty_krab_logo;
 
-        } else if (normalized.contains("woolworth")
-                || normalized.contains("woolies")) {
-
+        } else if (normalized.contains("woolworth") || normalized.contains("woolies")) {
             return R.drawable.woolies_logo;
 
         } else if (normalized.contains("thai paragon")) {
-
             return R.drawable.thai_paragon_logo;
         }
 

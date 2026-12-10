@@ -234,18 +234,15 @@ public class AdminEditRestaurant extends Fragment {
             cursor.close();
 
         } else {
-
             Toast.makeText(
                     getContext(),
                     "Restaurant could not be found",
                     Toast.LENGTH_SHORT
             ).show();
-
             if (cursor != null) {
                 cursor.close();
             }
         }
-
         // Prevent the primary key from being changed
         id.setEnabled(false);
     }
@@ -277,7 +274,6 @@ public class AdminEditRestaurant extends Fragment {
 
         try {
             minOrderCharge = Double.parseDouble(minOrderChargeText);
-
             if (minOrderCharge < 0) {
                 Toast.makeText(
                         getContext(),

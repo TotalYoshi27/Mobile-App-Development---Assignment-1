@@ -197,27 +197,11 @@ public class AdminEditFoodDish extends Fragment {
         if (cursor != null && cursor.moveToFirst()) {
 
             // Copy each column of the row into the matching form field.
-            id.setText(cursor.getString(
-                    cursor.getColumnIndexOrThrow("food_dish_ID")
-            ));
-
-            dn.setText(cursor.getString(
-                    cursor.getColumnIndexOrThrow("dish_name")
-            ));
-
-            res.setText(cursor.getString(
-                    cursor.getColumnIndexOrThrow("restaurant")
-            ));
-
-            ingredients.setText(cursor.getString(
-                    cursor.getColumnIndexOrThrow("main_ingredients")
-            ));
-
-            price.setText(String.valueOf(
-                    cursor.getDouble(
-                            cursor.getColumnIndexOrThrow("price")
-                    )
-            ));
+            id.setText(cursor.getString(cursor.getColumnIndexOrThrow("food_dish_ID")));
+            dn.setText(cursor.getString(cursor.getColumnIndexOrThrow("dish_name")));
+            res.setText(cursor.getString(cursor.getColumnIndexOrThrow("restaurant")));
+            ingredients.setText(cursor.getString(cursor.getColumnIndexOrThrow("main_ingredients")));
+            price.setText(String.valueOf(cursor.getDouble(cursor.getColumnIndexOrThrow("price"))));
 
             /*
                 Retrieve the existing restaurant image URI
