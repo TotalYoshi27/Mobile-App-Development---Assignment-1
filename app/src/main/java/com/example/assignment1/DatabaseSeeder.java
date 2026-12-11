@@ -126,6 +126,17 @@ public class DatabaseSeeder {
                 false, // inactive: hidden from customers until the admin activates it
                 drawableLink("chicken_tomato_pasta")
         );
+
+        insertFoodDish(
+                db,
+                "5",
+                "Pad Thai",
+                "Thai Paragon",
+                "Rice noodles, Pad Thai sauce, Egg, tofu, Bean sprouts, onions & peanuts",
+                23.90,
+                false, // inactive: hidden from customers until the admin activates it
+                drawableLink("pad_thai")
+        );
     }
 
     // Insert a restaurant without overwriting an existing record.
