@@ -1,6 +1,7 @@
 package com.example.assignment1;
 
 
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,7 +15,7 @@ import java.util.ArrayList;
 
 public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHolder>{
 
-    // The records to display; each string looks like 'id|name|type|location|price'.
+    // The records to display; each string looks like 'id|name|type|location|price|status'.
     private ArrayList<String> data;
     // Constructor - Store the list of records to display in the RecyclerView
     public CustomAdapter (ArrayList<String> data){ //constructor read in data
@@ -45,6 +46,13 @@ public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHold
         holder.locationText.setText(getColumn(columns, 3));
         holder.priceText.setText(getColumn(columns, 4));
 
+        // show the status, green for Active and red for Inactive
+        String status = getColumn(columns, 5);
+        holder.statusText.setText(status);
+        holder.statusText.setTextColor("Active".equals(status)
+                ? Color.rgb(46, 125, 50)
+                : Color.rgb(198, 40, 40));
+
         //on click
         holder.itemView.setOnClickListener(v -> {
             Toast.makeText(v.getContext(), "position : " + position + " text : " + s, Toast.LENGTH_SHORT).show();
@@ -69,6 +77,7 @@ public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHold
         private TextView typeText;
         private TextView locationText;
         private TextView priceText;
+        private TextView statusText;
 
         public MyViewHolder(View view) { //constructor
             super(view);
@@ -79,6 +88,7 @@ public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHold
             typeText = view.findViewById(R.id.columnType);
             locationText = view.findViewById(R.id.columnLocation);
             priceText = view.findViewById(R.id.columnPrice);
+            statusText = view.findViewById(R.id.columnStatus);
         }
     }
 }

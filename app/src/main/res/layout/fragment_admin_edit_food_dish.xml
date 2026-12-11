@@ -133,6 +133,13 @@
                 android:minHeight="56dp"
                 android:singleLine="true" />
 
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/active_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Active (visible to customers)" />
+
             <Button
                 android:id="@+id/confirm_edit_food_dish_button"
                 android:layout_width="match_parent"

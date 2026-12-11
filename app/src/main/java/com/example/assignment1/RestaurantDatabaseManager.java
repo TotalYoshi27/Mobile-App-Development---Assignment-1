@@ -1,4 +1,3 @@
-
 package com.example.assignment1;
 
 import android.content.ContentValues;
@@ -17,14 +16,15 @@ public class RestaurantDatabaseManager {
     public static final String DB_TABLE1 = "FoodDish";
 
     // Layout of Restaurant Table
-    public static final int DB_VERSION = 3;
+    public static final int DB_VERSION = 5;
     private static final String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + DB_TABLE +
             " (Restaurant_ID String PRIMARY KEY, Name TEXT, Style_Of_Food TEXT, Location TEXT, " +
-            "Minimum_Order_Charge DOUBLE, image_uri TEXT);";
+            "Minimum_Order_Charge DOUBLE, image_uri TEXT, is_active INTEGER DEFAULT 1);";
 
     private static final String CREATE_TABLE1 = "CREATE TABLE IF NOT EXISTS " + DB_TABLE1 +
             " (food_dish_ID String PRIMARY KEY, dish_name TEXT, restaurant TEXT, " +
-            "main_ingredients TEXT, " + "price DOUBLE, image_uri TEXT);";
+            "main_ingredients TEXT, " + "price DOUBLE, image_uri TEXT, " +
+            " is_active INTEGER DEFAULT 1);";
 
     // Declare Variables
     private SQLHelper helper; // helper creates/upgrades the database
@@ -117,7 +117,7 @@ public class RestaurantDatabaseManager {
         // the columns to read from the Restaurant table.
         String[] columns = new String[] {
                 "Restaurant_ID", "Name", "Style_Of_Food",
-                "Location", "Minimum_Order_Charge"
+                "Location", "Minimum_Order_Charge", "is_active"
         };
 
         // query (request for) every row, sorted by ID ascending as a number.
@@ -132,14 +132,18 @@ public class RestaurantDatabaseManager {
         );
 
         try {
-            // turn each row into a 'id|name|style|location|minimumCharge' string.
+            // turn each row into a 'id|name|style|location|minimumCharge|status' string.
             while (cursor.moveToNext()) {
+                // a NULL value counts as active
+                boolean isActive = cursor.isNull(5) || cursor.getInt(5) == 1;
+
                 String record = "";
                 record = cursor.getString(0) + "|"
                         + cursor.getString(1) + "|"
                         + cursor.getString(2) + "|"
                         + cursor.getString(3) + "|"
-                        + cursor.getDouble(4);
+                        + cursor.getDouble(4) + "|"
+                        + (isActive ? "Active" : "Inactive");
 
                 RestaurantInfoRows.add(record);
             }
@@ -265,16 +269,16 @@ public class RestaurantDatabaseManager {
                     "order_details TEXT NOT NULL, " +
                     "total DOUBLE NOT NULL);");
 
+            // make sure both tables have the is_active column
+            ensureRestaurantActiveColumn(db);
+            FoodDishDatabaseManager.ensureFoodDishActiveColumn(db);
         }
 
         // When DB_VERSION increases, updates an older database without deleting its data.
         @Override
         public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
             // add new columns without deleting existing records
-            if (oldVersion < 2) {
-
-                addColumnIfMissing(db, DB_TABLE, "image_uri", "TEXT");
-                addColumnIfMissing(db, DB_TABLE1, "image_uri", "TEXT");
+            if (oldVersion < 5) {
 
                 // create CustomerOrders table
                 db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
@@ -293,7 +297,8 @@ public class RestaurantDatabaseManager {
                     "order_details TEXT NOT NULL, " +
                     "total DOUBLE NOT NULL);");
 
-            onCreate(db); // run onCreate again to make sure every table exists
+            // run onCreate again to make sure every table exists and has the is_active column
+            onCreate(db);
         }
 
         // To check whether a column already exists before adding it
@@ -318,6 +323,45 @@ public class RestaurantDatabaseManager {
                 db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + " " + type);
             }
         }
+    }
+
+    // Make sure the Restaurant table has an is_active column and no restaurant has a NULL value
+    public static void ensureRestaurantActiveColumn(SQLiteDatabase db) {
+        if (!columnExists(db, DB_TABLE, "is_active")) {
+            db.execSQL("ALTER TABLE " + DB_TABLE + " ADD COLUMN is_active INTEGER DEFAULT 1");
+        }
+        // existing restaurants become active
+        db.execSQL("UPDATE " + DB_TABLE + " SET is_active = 1 WHERE is_active IS NULL");
+    }
+
+    // Checks whether a column exists in the Restaurant table
+    private static boolean columnExists(SQLiteDatabase db, String table, String column) {
+        Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null);
+        try {
+            while (cursor.moveToNext()) {
+                if (column.equalsIgnoreCase(cursor.getString(cursor.getColumnIndexOrThrow("name")))) {
+                    return true;
+                }
+            }
+        } finally {
+            cursor.close();
+        }
+        return false;
+    }
+
+    // Mark a restaurant as active (1) or inactive (0)
+    public int setRestaurantActive(String id, boolean active) {
+        ContentValues values = new ContentValues();
+        values.put("is_active", active ? 1 : 0);
+        return db.update(DB_TABLE, values, "Restaurant_ID = ?", new String[]{id});
+    }
+
+    // Only the restaurants customers are allowed to see
+    public Cursor getActiveResRecords() {
+        SQLiteDatabase readable = helper.getReadableDatabase();
+        return readable.rawQuery("SELECT * FROM " + DB_TABLE +
+                " WHERE COALESCE(CAST(is_active AS INTEGER), 1) = 1" +
+                " ORDER BY CAST(Restaurant_ID AS INTEGER) ASC", null);
     }
 
     // To gather all records of restaurant Database

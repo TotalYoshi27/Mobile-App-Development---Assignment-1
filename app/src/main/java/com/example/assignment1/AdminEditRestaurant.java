@@ -30,6 +30,9 @@ public class AdminEditRestaurant extends Fragment {
     private ImageView restaurantImage;
     private Button selectRestaurantImageButton;
 
+    // switch that makes the restaurant active (visible to customers) or inactive
+    private androidx.appcompat.widget.SwitchCompat activeSwitch;
+
     // To store the existing and selected Restaurant image
     private Uri selectedImageUri;
     private String existingImageUri;
@@ -126,6 +129,10 @@ public class AdminEditRestaurant extends Fragment {
                     imagePicker.launch(new String[]{"image/*"}));
         }
 
+        // link the active switch and update its text whenever it is flicked on or off
+        activeSwitch = editView.findViewById(R.id.active_switch);
+        activeSwitch.setOnCheckedChangeListener((button, isChecked) -> updateActiveText(isChecked));
+
         // open restaurant database
         ResDatabase = new RestaurantDatabaseManager(getContext());
 
@@ -175,6 +182,11 @@ public class AdminEditRestaurant extends Fragment {
         return editView; // Return the updated edit-restaurant screen view to be displayed
     }
 
+    // Show whether the restaurant is active or inactive next to the switch
+    private void updateActiveText(boolean isActive) {
+        activeSwitch.setText(isActive ? "Restaurant is active" : "Restaurant is inactive");
+    }
+
     // Choose a bundled fallback logo based on keywords in the restaurant name
     private int getRestaurantFallbackImage(String restaurantName) {
 
@@ -190,6 +202,8 @@ public class AdminEditRestaurant extends Fragment {
             return R.drawable.woolies_logo;
         } else if (normalized.contains("thai paragon")) {
             return R.drawable.thai_paragon_logo;
+        } else if (normalized.contains("coles")) {
+            return R.drawable.coles_logo;
         }
 
         return android.R.drawable.ic_menu_gallery;
@@ -209,6 +223,12 @@ public class AdminEditRestaurant extends Fragment {
             sf.setText(cursor.getString(2));
             loc.setText(cursor.getString(3));
             moc.setText(String.valueOf(cursor.getDouble(4)));
+
+            // set the switch from the saved value (a NULL value counts as active)
+            int activeIndex = cursor.getColumnIndexOrThrow("is_active");
+            boolean isActive = cursor.isNull(activeIndex) || cursor.getInt(activeIndex) == 1;
+            activeSwitch.setChecked(isActive);
+            updateActiveText(isActive); // set the text now, because the listener does not fire if the value did not change
 
             /*
                 Retrieve the existing restaurant image URI
@@ -311,6 +331,8 @@ public class AdminEditRestaurant extends Fragment {
 
         // Success: confirm and remember the new image as the saved one
         if (rowsUpdated > 0) {
+            // save whether the restaurant is active or inactive
+            ResDatabase.setRestaurantActive(restaurantID, activeSwitch.isChecked());
             Toast.makeText(
                     getContext(),
                     "Restaurant updated successfully!",

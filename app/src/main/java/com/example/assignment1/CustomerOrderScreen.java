@@ -92,23 +92,17 @@ public class CustomerOrderScreen extends AppCompatActivity {
     private void loadRestaurants() {
 
         // Get every restaurant row
-        Cursor cursor = restaurantDatabase.getAllResRecords();
+        Cursor cursor = restaurantDatabase.getActiveResRecords();
 
         try {
             // For each row, read its columns by name
             while (cursor.moveToNext()) {
-
                 String id = cursor.getString(cursor.getColumnIndexOrThrow("Restaurant_ID"));
-
                 String name = cursor.getString(cursor.getColumnIndexOrThrow("Name"));
-
                 String style = cursor.getString(cursor.getColumnIndexOrThrow("Style_Of_Food"));
-
                 String location = cursor.getString(cursor.getColumnIndexOrThrow("Location"));
-
                 double minimumCharge = cursor.getDouble(
                         cursor.getColumnIndexOrThrow("Minimum_Order_Charge"));
-
                 String imageUri = cursor.getString(cursor.getColumnIndexOrThrow("image_uri"));
 
                 // store the row in a RestaurantInfo object
@@ -167,15 +161,40 @@ public class CustomerOrderScreen extends AppCompatActivity {
         // Normalised image logos
         if (normalized.contains("krusty krab")) {
             return R.drawable.krusty_krab_logo;
-
         } else if (normalized.contains("woolworth") || normalized.contains("woolies")) {
             return R.drawable.woolies_logo;
-
         } else if (normalized.contains("thai paragon")) {
             return R.drawable.thai_paragon_logo;
+        } else if (normalized.contains("coles")) {
+            return R.drawable.coles_logo;
         }
 
         // no normalised image, use default image icon
+        return android.R.drawable.ic_menu_gallery;
+    }
+
+    // Return the fallback image for each food/dish.
+    private int getFoodDishFallbackImage(String dishName) {
+
+        // if no name available, use default image icon
+        if (dishName == null) {
+            return android.R.drawable.ic_menu_gallery;
+        }
+
+        // normalise to lowercase so keywords match regardless of capital letters
+        String normalized = dishName.trim().toLowerCase(Locale.ROOT);
+
+        if (normalized.contains("krabby patty")) {
+            return R.drawable.krabby_patty;
+        } else if (normalized.contains("cucumber and tomato salad")) {
+            return R.drawable.cucumber_tomato_salad;
+        } else if (normalized.contains("chilli basil fried rice")) {
+            return R.drawable.chilli_basil_fried_rice;
+        } else if (normalized.contains("chicken and tomato pasta")) {
+            return R.drawable.chicken_tomato_pasta;
+        }
+
+        // no matching image, use default image icon
         return android.R.drawable.ic_menu_gallery;
     }
 
@@ -190,7 +209,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
     private void loadFoodDishes() {
 
         // Get every food/dish row
-        Cursor cursor = foodDatabase.getAllFoodDishRecords();
+        Cursor cursor = foodDatabase.getActiveFoodDishRecords();
 
         try {
             // for each food/dish read columns by name
@@ -315,11 +334,15 @@ public class CustomerOrderScreen extends AppCompatActivity {
         dishImage.setBackground(imageBackground);
         dishImage.setClipToOutline(true);
 
+        // Load the food/dish specific fallback image
+        int dishFallbackImage = getFoodDishFallbackImage(dishName);
+
         // Load the food/dish image using Glide
         Glide.with(this)
                 .load(dishImageUri)
-                .placeholder(android.R.drawable.ic_menu_gallery)
-                .error(android.R.drawable.ic_menu_gallery)
+                .placeholder(dishFallbackImage)
+                .error(dishFallbackImage)
+                .fallback(dishFallbackImage)
                 .centerCrop()
                 .into(dishImage);
 
@@ -409,16 +432,16 @@ public class CustomerOrderScreen extends AppCompatActivity {
         }
 
         // Get the restaurant-specific fallback image.
-                int fallbackImage = getRestaurantFallbackImage(restaurantName);
+        int fallbackImage = getRestaurantFallbackImage(restaurantName);
 
         // Load the restaurant logo using Glide.
-                Glide.with(this)
-                        .load(restaurantImageUri)
-                        .placeholder(fallbackImage)
-                        .error(fallbackImage)
-                        .fallback(fallbackImage)
-                        .fitCenter()
-                        .into(restaurantLogo);
+        Glide.with(this)
+                .load(restaurantImageUri)
+                .placeholder(fallbackImage)
+                .error(fallbackImage)
+                .fallback(fallbackImage)
+                .fitCenter()
+                .into(restaurantLogo);
 
         restaurantRow.addView(restaurantLogo);
 
@@ -675,33 +698,32 @@ public class CustomerOrderScreen extends AppCompatActivity {
             dishLayout.setOrientation(LinearLayout.VERTICAL);
             dishLayout.setPadding(0, 12, 0, 16);
 
-            // display only the food/dish image
-            if (item.dishImageUri != null &&
-                    !item.dishImageUri.isEmpty()) {
+            // display only the food/dish image, using the fallback if it cannot be loaded
+            ImageView dishImage = new ImageView(this);
 
-                ImageView dishImage = new ImageView(this);
+            LinearLayout.LayoutParams imageParams =
+                    new LinearLayout.LayoutParams(
+                            dpToPx(120),
+                            dpToPx(120)
+                    );
 
-                LinearLayout.LayoutParams imageParams =
-                        new LinearLayout.LayoutParams(
-                                dpToPx(120),
-                                dpToPx(120)
-                        );
+            imageParams.setMargins(0, 0, 0, 10);
 
-                imageParams.setMargins(0, 0, 0, 10);
+            dishImage.setLayoutParams(imageParams);
+            dishImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
-                dishImage.setLayoutParams(imageParams);
-                dishImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            int dishFallbackImage = getFoodDishFallbackImage(item.dishName);
 
-                // load the dish image in the order review
-                Glide.with(this)
-                        .load(item.dishImageUri)
-                        .placeholder(android.R.drawable.ic_menu_gallery)
-                        .error(android.R.drawable.ic_menu_gallery)
-                        .centerCrop()
-                        .into(dishImage);
+            // load the dish image in the order review
+            Glide.with(this)
+                    .load(item.dishImageUri)
+                    .placeholder(dishFallbackImage)
+                    .error(dishFallbackImage)
+                    .fallback(dishFallbackImage)
+                    .centerCrop()
+                    .into(dishImage);
 
-                dishLayout.addView(dishImage);
-            }
+            dishLayout.addView(dishImage);
 
             // Dish name
             TextView nameText = new TextView(this);

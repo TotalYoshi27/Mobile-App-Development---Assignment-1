@@ -37,6 +37,9 @@ public class AdminEditFoodDish extends Fragment {
     // To select an image from the device from launcher
     private ActivityResultLauncher<String[]> imagePicker;
 
+    // switch that makes the food/dish active (visible to customers) or inactive
+    private androidx.appcompat.widget.SwitchCompat activeSwitch;
+
     // Runs when fragment is created
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -117,12 +120,16 @@ public class AdminEditFoodDish extends Fragment {
 
         FoodDishDatabase = new FoodDishDatabaseManager(requireContext());
 
-        // To select a new Food/Dish image
+        // to select a new Food/Dish image
         selectImageButton.setOnClickListener(v -> {
             imagePicker.launch(new String[]{"image/*"});
         });
 
-        // Retrieve Bundle from SelectEditFoodDish containing Food/Dish ID
+        // link the active switch and update its text whenever it is flicked on or off
+        activeSwitch = editView.findViewById(R.id.active_switch);
+        activeSwitch.setOnCheckedChangeListener((button, isChecked) -> updateActiveText(isChecked));
+
+        // retrieve Bundle from SelectEditFoodDish containing Food/Dish ID
         Bundle bundle = getArguments();
 
         if (bundle != null) {
@@ -168,6 +175,11 @@ public class AdminEditFoodDish extends Fragment {
         return editView; // Return the updated edit-food/dish screen view to be displayed
     }
 
+    // Show whether the food/dish is active or inactive next to the switch
+    private void updateActiveText(boolean isActive) {
+        activeSwitch.setText(isActive ? "Food/Dish is active" : "Food/Dish is inactive");
+    }
+
     // Choose a bundled fallback image based on keywords in the dish name
     private int getFoodDishFallbackImage(String dishName) {
 
@@ -183,6 +195,8 @@ public class AdminEditFoodDish extends Fragment {
             return R.drawable.cucumber_tomato_salad;
         } else if (normalized.contains("chilli basil fried rice")) {
             return R.drawable.chilli_basil_fried_rice;
+        } else if (normalized.contains("chicken and tomato pasta")) {
+            return R.drawable.chicken_tomato_pasta;
         }
 
         return android.R.drawable.ic_menu_gallery;
@@ -202,6 +216,12 @@ public class AdminEditFoodDish extends Fragment {
             res.setText(cursor.getString(cursor.getColumnIndexOrThrow("restaurant")));
             ingredients.setText(cursor.getString(cursor.getColumnIndexOrThrow("main_ingredients")));
             price.setText(String.valueOf(cursor.getDouble(cursor.getColumnIndexOrThrow("price"))));
+
+            // set the switch from the saved value (a NULL value counts as active)
+            int activeIndex = cursor.getColumnIndexOrThrow("is_active");
+            boolean isActive = cursor.isNull(activeIndex) || cursor.getInt(activeIndex) == 1;
+            activeSwitch.setChecked(isActive);
+            updateActiveText(isActive); // set the text now, because the listener does not fire if the value did not change
 
             /*
                 Retrieve the existing restaurant image URI
@@ -309,6 +329,8 @@ public class AdminEditFoodDish extends Fragment {
 
         // Success: confirm and remember the new image as the saved one
         if (rowsUpdated > 0) {
+            // save whether the food/dish is active or inactive
+            FoodDishDatabase.setFoodDishActive(foodDishID, activeSwitch.isChecked());
             Toast.makeText(
                     getContext(),
                     "Food/Dish updated successfully!",

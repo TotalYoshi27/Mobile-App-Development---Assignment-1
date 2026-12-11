@@ -242,6 +242,8 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
             fallbackImage = R.drawable.cucumber_tomato_salad;
         } else if (normalized.contains("chilli basil fried rice")) {
             fallbackImage = R.drawable.chilli_basil_fried_rice;
+        } else if (normalized.contains("chicken and tomato pasta")) {
+            fallbackImage = R.drawable.chicken_tomato_pasta;
         }
 
         // Load the image from its saved URI or website URL.
@@ -283,13 +285,13 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
 
         if (normalized.contains("krusty") || normalized.contains("krab")) {
             fallbackImage = R.drawable.krusty_krab_logo;
-
         } else if (normalized.contains("woolworth")
                 || normalized.contains("woolies")) {
             fallbackImage = R.drawable.woolies_logo;
-
         } else if (normalized.contains("thai paragon")) {
             fallbackImage = R.drawable.thai_paragon_logo;
+        } else if (normalized.contains("coles")) {
+            fallbackImage = R.drawable.coles_logo;
         }
 
         // Load the actual restaurant logo.

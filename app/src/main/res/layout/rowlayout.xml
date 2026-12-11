@@ -71,4 +71,16 @@
         android:textColor="#343443"
         android:textSize="10sp" />
 
+    <TextView
+        android:id="@+id/columnStatus"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:gravity="start|center_vertical"
+        android:maxLines="1"
+        android:paddingStart="3dp"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+
 </LinearLayout>
