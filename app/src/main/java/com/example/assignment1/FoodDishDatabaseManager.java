@@ -15,7 +15,7 @@ public class FoodDishDatabaseManager {
     public static final String DB_TABLE1 = "FoodDish";
 
     // Layout of FoodDish Table
-    public static final int DB_VERSION = 5;
+    public static final int DB_VERSION = 8;
     private static final String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + DB_TABLE1 +
             " (food_dish_ID String PRIMARY KEY, dish_name TEXT, restaurant TEXT, " +
             "main_ingredients TEXT, " + "price DOUBLE, image_uri TEXT, " +
@@ -225,6 +225,9 @@ public class FoodDishDatabaseManager {
             // make sure both tables have the is_active column (each manager looks after its own table)
             ensureFoodDishActiveColumn(db);
             RestaurantDatabaseManager.ensureRestaurantActiveColumn(db);
+
+            // add the sample records (after the columns are guaranteed to exist)
+            DatabaseSeeder.seedDatabase(db);
         }
 
         // Called when DB_VERSION increases: updates an older database without deleting its data.

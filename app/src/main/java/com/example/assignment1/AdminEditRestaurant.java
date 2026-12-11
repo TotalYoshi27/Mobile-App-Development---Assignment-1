@@ -187,28 +187,6 @@ public class AdminEditRestaurant extends Fragment {
         activeSwitch.setText(isActive ? "Restaurant is active" : "Restaurant is inactive");
     }
 
-    // Choose a bundled fallback logo based on keywords in the restaurant name
-    private int getRestaurantFallbackImage(String restaurantName) {
-
-        if (restaurantName == null) {
-            return android.R.drawable.ic_menu_gallery;
-        }
-
-        String normalized = restaurantName.trim().toLowerCase(java.util.Locale.ROOT);
-
-        if (normalized.contains("krusty") || normalized.contains("krab")) {
-            return R.drawable.krusty_krab_logo;
-        } else if (normalized.contains("woolworth") || normalized.contains("woolies")) {
-            return R.drawable.woolies_logo;
-        } else if (normalized.contains("thai paragon")) {
-            return R.drawable.thai_paragon_logo;
-        } else if (normalized.contains("coles")) {
-            return R.drawable.coles_logo;
-        }
-
-        return android.R.drawable.ic_menu_gallery;
-    }
-
     // Loading Resources of Restaurant
     private void LoadResInfo(String restaurantID) {
 
@@ -240,14 +218,12 @@ public class AdminEditRestaurant extends Fragment {
                 // remember the saved image so it is kept unless a new one is chosen
                 existingImageUri = cursor.getString(imageColumnIndex);
 
-                // show the saved image, or a placeholder icon if there is none.
-                int fallbackImage = getRestaurantFallbackImage(cursor.getString(1));
-
+                // show the saved image, or a placeholder icon if there is none or it cannot be loaded.
                 Glide.with(this)
                         .load(existingImageUri)
-                        .placeholder(fallbackImage)
-                        .error(fallbackImage)
-                        .fallback(fallbackImage)
+                        .placeholder(android.R.drawable.ic_menu_gallery)
+                        .error(android.R.drawable.ic_menu_gallery)
+                        .fallback(android.R.drawable.ic_menu_gallery)
                         .fitCenter()
                         .into(restaurantImage);
             }

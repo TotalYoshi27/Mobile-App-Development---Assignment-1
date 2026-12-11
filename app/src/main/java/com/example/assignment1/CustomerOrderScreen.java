@@ -1,4 +1,3 @@
-
 package com.example.assignment1;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -147,57 +146,6 @@ public class CustomerOrderScreen extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    // Return the fallback image for each restaurant.
-    private int getRestaurantFallbackImage(String restaurantName) {
-
-        // if no name available, use default image icon
-        if (restaurantName == null) {
-            return android.R.drawable.ic_menu_gallery;
-        }
-
-        // normalise image to lowercase to make keywords match universally
-        String normalized = restaurantName.trim().toLowerCase(Locale.ROOT);
-
-        // Normalised image logos
-        if (normalized.contains("krusty krab")) {
-            return R.drawable.krusty_krab_logo;
-        } else if (normalized.contains("woolworth") || normalized.contains("woolies")) {
-            return R.drawable.woolies_logo;
-        } else if (normalized.contains("thai paragon")) {
-            return R.drawable.thai_paragon_logo;
-        } else if (normalized.contains("coles")) {
-            return R.drawable.coles_logo;
-        }
-
-        // no normalised image, use default image icon
-        return android.R.drawable.ic_menu_gallery;
-    }
-
-    // Return the fallback image for each food/dish.
-    private int getFoodDishFallbackImage(String dishName) {
-
-        // if no name available, use default image icon
-        if (dishName == null) {
-            return android.R.drawable.ic_menu_gallery;
-        }
-
-        // normalise to lowercase so keywords match regardless of capital letters
-        String normalized = dishName.trim().toLowerCase(Locale.ROOT);
-
-        if (normalized.contains("krabby patty")) {
-            return R.drawable.krabby_patty;
-        } else if (normalized.contains("cucumber and tomato salad")) {
-            return R.drawable.cucumber_tomato_salad;
-        } else if (normalized.contains("chilli basil fried rice")) {
-            return R.drawable.chilli_basil_fried_rice;
-        } else if (normalized.contains("chicken and tomato pasta")) {
-            return R.drawable.chicken_tomato_pasta;
-        }
-
-        // no matching image, use default image icon
-        return android.R.drawable.ic_menu_gallery;
-    }
-
     // Convert dp measurements into pixels.
     private int dpToPx(int dp) {
         return (int) (
@@ -334,15 +282,12 @@ public class CustomerOrderScreen extends AppCompatActivity {
         dishImage.setBackground(imageBackground);
         dishImage.setClipToOutline(true);
 
-        // Load the food/dish specific fallback image
-        int dishFallbackImage = getFoodDishFallbackImage(dishName);
-
-        // Load the food/dish image using Glide
+        // Load the food/dish image saved in the database using Glide (placeholder icon if it cannot be loaded)
         Glide.with(this)
                 .load(dishImageUri)
-                .placeholder(dishFallbackImage)
-                .error(dishFallbackImage)
-                .fallback(dishFallbackImage)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .fallback(android.R.drawable.ic_menu_gallery)
                 .centerCrop()
                 .into(dishImage);
 
@@ -421,25 +366,19 @@ public class CustomerOrderScreen extends AppCompatActivity {
         logoBackground.setCornerRadius(dpToPx(8));
         restaurantLogo.setBackground(logoBackground);
 
-        // Load the restaurant logo using Glide.
-        // Retrieve the restaurant image URI.
+        // Retrieve the restaurant image URI saved in the database.
         String restaurantImageUri = null;
-        String restaurantName = restaurantReference;
 
         if (restaurant != null) {
             restaurantImageUri = restaurant.imageUri;
-            restaurantName = restaurant.name;
         }
 
-        // Get the restaurant-specific fallback image.
-        int fallbackImage = getRestaurantFallbackImage(restaurantName);
-
-        // Load the restaurant logo using Glide.
+        // Load the restaurant logo using Glide (placeholder icon if it cannot be loaded).
         Glide.with(this)
                 .load(restaurantImageUri)
-                .placeholder(fallbackImage)
-                .error(fallbackImage)
-                .fallback(fallbackImage)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .fallback(android.R.drawable.ic_menu_gallery)
                 .fitCenter()
                 .into(restaurantLogo);
 
@@ -698,7 +637,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
             dishLayout.setOrientation(LinearLayout.VERTICAL);
             dishLayout.setPadding(0, 12, 0, 16);
 
-            // display only the food/dish image, using the fallback if it cannot be loaded
+            // display only the food/dish image, using the placeholder icon if it cannot be loaded
             ImageView dishImage = new ImageView(this);
 
             LinearLayout.LayoutParams imageParams =
@@ -712,14 +651,12 @@ public class CustomerOrderScreen extends AppCompatActivity {
             dishImage.setLayoutParams(imageParams);
             dishImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
-            int dishFallbackImage = getFoodDishFallbackImage(item.dishName);
-
             // load the dish image in the order review
             Glide.with(this)
                     .load(item.dishImageUri)
-                    .placeholder(dishFallbackImage)
-                    .error(dishFallbackImage)
-                    .fallback(dishFallbackImage)
+                    .placeholder(android.R.drawable.ic_menu_gallery)
+                    .error(android.R.drawable.ic_menu_gallery)
+                    .fallback(android.R.drawable.ic_menu_gallery)
                     .centerCrop()
                     .into(dishImage);
 

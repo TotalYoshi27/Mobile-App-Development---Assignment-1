@@ -196,8 +196,8 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
         ImageView restaurantLogo = new ImageView(this);
         LinearLayout.LayoutParams logoParams =
                 new LinearLayout.LayoutParams(
-                    dpToPx(64),
-                    dpToPx(64)
+                        dpToPx(64),
+                        dpToPx(64)
                 );
         logoParams.setMargins(dpToPx(8), 0, 0, 0);
         restaurantLogo.setLayoutParams(logoParams);
@@ -210,7 +210,7 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
         card.addView(row); // Add the finished row to the order card
     }
 
-    // Finds the dish's saved image in the database and loads it, with a fallback image
+    // Finds the dish's saved image in the database and loads it, with a placeholder icon if it cannot be loaded
     private void loadDishImage(ImageView imageView, String dishName) {
 
         // look up the dish and its restaurant by dish name
@@ -230,45 +230,27 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
             }
         }
 
-        // set a suitable fallback image.
-        int fallbackImage = android.R.drawable.ic_menu_gallery;
-
-        // choose a bundled fallback image using keywords in the dish name
-        String normalized = dishName.toLowerCase(Locale.ROOT);
-
-        if (normalized.contains("krabby patty")) {
-            fallbackImage = R.drawable.krabby_patty;
-        } else if (normalized.contains("cucumber tomato salad")) {
-            fallbackImage = R.drawable.cucumber_tomato_salad;
-        } else if (normalized.contains("chilli basil fried rice")) {
-            fallbackImage = R.drawable.chilli_basil_fried_rice;
-        } else if (normalized.contains("chicken and tomato pasta")) {
-            fallbackImage = R.drawable.chicken_tomato_pasta;
-        }
-
         // Load the image from its saved URI or website URL.
         Glide.with(this)
                 .load(imageUri)
-                .placeholder(fallbackImage)
-                .error(fallbackImage)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
                 .centerCrop()
                 .into(imageView);
     }
 
-    // Finds the dish's restaurant logo in the database and loads it, with a fallback logo
+    // Finds the dish's restaurant logo in the database and loads it, with a placeholder icon if it cannot be loaded
     private void loadRestaurantLogo(ImageView imageView, String dishName) {
 
         // look up the dish and its restaurant by dish name
         Cursor cursor = databaseManager.getDishAndRestaurantImages(dishName);
 
         String imageUri = null;
-        String restaurantName = "";
 
         try {
-            // read the logo URI and the restaurant name if a row was found
+            // read the logo URI if a row was found
             if (cursor != null && cursor.moveToFirst()) {
                 imageUri = cursor.getString(cursor.getColumnIndexOrThrow("restaurant_image_uri"));
-                restaurantName = cursor.getString(cursor.getColumnIndexOrThrow("restaurant_name"));
             }
         } finally {
             if (cursor != null) {
@@ -276,29 +258,11 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
             }
         }
 
-        // Choose a fallback logo.
-        int fallbackImage = android.R.drawable.ic_menu_gallery;
-
-        String normalized = restaurantName == null
-                ? ""
-                : restaurantName.toLowerCase(Locale.ROOT);
-
-        if (normalized.contains("krusty") || normalized.contains("krab")) {
-            fallbackImage = R.drawable.krusty_krab_logo;
-        } else if (normalized.contains("woolworth")
-                || normalized.contains("woolies")) {
-            fallbackImage = R.drawable.woolies_logo;
-        } else if (normalized.contains("thai paragon")) {
-            fallbackImage = R.drawable.thai_paragon_logo;
-        } else if (normalized.contains("coles")) {
-            fallbackImage = R.drawable.coles_logo;
-        }
-
         // Load the actual restaurant logo.
         Glide.with(this)
                 .load(imageUri)
-                .placeholder(fallbackImage)
-                .error(fallbackImage)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
                 .fitCenter()
                 .into(imageView);
     }

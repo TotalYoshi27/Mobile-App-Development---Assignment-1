@@ -16,7 +16,7 @@ public class RestaurantDatabaseManager {
     public static final String DB_TABLE1 = "FoodDish";
 
     // Layout of Restaurant Table
-    public static final int DB_VERSION = 5;
+    public static final int DB_VERSION = 8;
     private static final String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + DB_TABLE +
             " (Restaurant_ID String PRIMARY KEY, Name TEXT, Style_Of_Food TEXT, Location TEXT, " +
             "Minimum_Order_Charge DOUBLE, image_uri TEXT, is_active INTEGER DEFAULT 1);";
@@ -47,11 +47,6 @@ public class RestaurantDatabaseManager {
     // To close restaurant database
     public void close() {
         helper.close();
-    }
-
-    // To add rows the Restaurant table
-    public boolean addRow(String id, String n, String sf, String loc, Double moc) {
-        return addRow(id, n, sf, loc, moc, null);
     }
 
     // To add rows the Restaurant table including a restaurant image
@@ -272,6 +267,9 @@ public class RestaurantDatabaseManager {
             // make sure both tables have the is_active column
             ensureRestaurantActiveColumn(db);
             FoodDishDatabaseManager.ensureFoodDishActiveColumn(db);
+
+            // add the sample records (after the columns are guaranteed to exist)
+            DatabaseSeeder.seedDatabase(db);
         }
 
         // When DB_VERSION increases, updates an older database without deleting its data.

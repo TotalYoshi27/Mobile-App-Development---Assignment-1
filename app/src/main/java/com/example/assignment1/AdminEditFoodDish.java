@@ -180,28 +180,6 @@ public class AdminEditFoodDish extends Fragment {
         activeSwitch.setText(isActive ? "Food/Dish is active" : "Food/Dish is inactive");
     }
 
-    // Choose a bundled fallback image based on keywords in the dish name
-    private int getFoodDishFallbackImage(String dishName) {
-
-        if (dishName == null) {
-            return android.R.drawable.ic_menu_gallery;
-        }
-
-        String normalized = dishName.toLowerCase(java.util.Locale.ROOT);
-
-        if (normalized.contains("krabby patty")) {
-            return R.drawable.krabby_patty;
-        } else if (normalized.contains("cucumber and tomato salad")) {
-            return R.drawable.cucumber_tomato_salad;
-        } else if (normalized.contains("chilli basil fried rice")) {
-            return R.drawable.chilli_basil_fried_rice;
-        } else if (normalized.contains("chicken and tomato pasta")) {
-            return R.drawable.chicken_tomato_pasta;
-        }
-
-        return android.R.drawable.ic_menu_gallery;
-    }
-
     // Loading Food/Dish information
     private void LoadFoodDishInfo(String foodDishID) {
 
@@ -233,14 +211,12 @@ public class AdminEditFoodDish extends Fragment {
                 // remember the saved image so it is kept unless a new one is chosen
                 existingImageUri = cursor.getString(imageColumnIndex);
 
-                // show the saved image, or a placeholder icon if there is none.
-                int fallbackImage = getFoodDishFallbackImage(cursor.getString(1));
-
+                // show the saved image, or a placeholder icon if there is none or it cannot be loaded.
                 Glide.with(this)
                         .load(existingImageUri)
-                        .placeholder(fallbackImage)
-                        .error(fallbackImage)
-                        .fallback(fallbackImage)
+                        .placeholder(android.R.drawable.ic_menu_gallery)
+                        .error(android.R.drawable.ic_menu_gallery)
+                        .fallback(android.R.drawable.ic_menu_gallery)
                         .fitCenter()
                         .into(foodDishImage);
             }
